@@ -35,5 +35,8 @@ button,input,textarea{font:inherit;color:inherit}
 .nuage{animation:nuage 160s linear infinite}
 @keyframes nuage{from{left:-24%}to{left:106%}}
 .tisanes{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.desc{min-height:4.8em}
+@media (min-width: 721px){.ln{display:none}}
+@media (min-width: 721px) and (max-width: 1250px){.desc{min-height:6.4em}}
 @media (max-width: 720px){.serre1{left:15%!important;top:59%!important;width:9%!important}.tisanes{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 6px!important}.large{display:none}.pis{height:36%!important}}
 @media (prefers-reduced-motion: reduce){.tige,.herbe,.graine,.flotte,.battement,.rayons,.baguette,.etoile,.nuage{animation:none}}
