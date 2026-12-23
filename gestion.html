@@ -171,10 +171,10 @@ addEventListener('pagehide', () => {
 addEventListener('beforeunload', (e) => { if (envoi) e.preventDefault(); });
 
 // --- morceaux d'écran
-const entete = (titre, retour) => h('header', null,
+const entete = (titre, retour, bouton) => h('header', null,
   h('div', { class: 'haut' },
     retour ? h('a', { class: 'rond', href: retour, 'aria-label': 'Retour', title: 'Retour' }, picto('retour', 32)) : h('strong', { style: 'font-size:15px' }, 'Les fées des champs'),
-    h('a', { class: 'rond', href: 'index.html', 'aria-label': 'Voir le site', title: 'Voir le site' }, picto('oeil', 32))),
+    h('span', { style: 'display:flex;gap:4px' }, h('a', { class: 'rond', href: 'index.html', 'aria-label': 'Voir le site', title: 'Voir le site' }, picto('oeil', 32)), bouton)),
   h('h1', null, titre));
 const menu = (ici) => h('nav', { class: 'bas', 'aria-label': 'Menu de gestion' },
   [['accueil', 'Accueil'], ['plantes', 'Mes plantes'], ['lieux', 'Où me trouver']].map(([id, nom]) =>
@@ -205,13 +205,13 @@ const trouve = (q) => (p) => !q || contient(p.nom, q) || (p.plantes || []).some(
 function accueil() {
   const reste = h('strong', null, `${D.tisanes.filter((t) => !t.epuise).length} sur ${D.tisanes.length}`);
   const lieu = [...D.rendezvous.filter(aVenir).map((r) => ({ d: r.date, t: r.quoi })), ...D.marches.filter((m) => jourDe(m.nom) >= 0).map((m) => { let d = prochain(m.nom); if (m.absent === d) { const s = new Date(`${d}T12:00:00Z`); s.setUTCDate(s.getUTCDate() + 7); d = s.toISOString().slice(0, 10); } return { d, t: m.nom.split(',')[0] }; })].sort((a, b) => a.d.localeCompare(b.d))[0];
+  const sortie = rond('sortir', 'Me déconnecter', async () => { await enregistre(); await appel({ action: 'sortir' }).catch(() => {}); D = null; connexion(); });
   const etiquette = (href, p, texte) => h('a', { class: 'tag', href }, picto(p, 42), texte);
-  page.replaceChildren(entete('Bonjour Céline'), h('main', null,
+  page.replaceChildren(entete('Bonjour Céline', null, sortie), h('main', null,
     h('div', { class: 'etiquettes' }, etiquette('#plantes', 'plantes', 'Mes plantes'), etiquette('#lieux', 'lieux', 'Où me trouver')),
     h('section', { class: 'papier', 'aria-label': 'En ce moment sur le site' },
       h('p', { class: 'resume' }, picto('sachet'), h('span', null, reste, ' tisanes disponibles')),
-      lieu && h('p', { class: 'resume' }, picto('date'), h('span', null, h('strong', null, lieu.t), ', ', lisible(lieu.d)))),
-    h('div', { style: 'text-align:center' }, rond('sortir', 'Me déconnecter', async () => { await enregistre(); await appel({ action: 'sortir' }).catch(() => {}); D = null; connexion(); }))), menu('accueil'));
+      lieu && h('p', { class: 'resume' }, picto('date'), h('span', null, h('strong', null, lieu.t), ', ', lisible(lieu.d))))), menu('accueil'));
 }
 function plantes() {
   const tisanes = h('div', { class: 'deux' }), autres = h('div', { class: 'deux' }), s2 = h('section', { class: 'papier' }, h('h2', null, 'Et aussi'), autres), s1 = h('section', { class: 'papier' }, h('h2', null, 'Tisanes'), tisanes);
