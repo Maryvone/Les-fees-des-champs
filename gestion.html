@@ -474,6 +474,12 @@ function nouvelle(id) {
 function connexion(message = '') {
   const retour = h('p', { class: 'petit', role: 'status', style: 'margin-top:12px' }, message);
   const bouton = gros('envoi', 'Entrer', 'submit');
+  const champ = h('input', { id: 'cle', name: 'cle', type: 'password', autocomplete: 'current-password', autocapitalize: 'none', spellcheck: 'false', required: true, maxlength: 200, style: 'padding-left:6px' });
+  const voir = rond('oeil', 'Montrer le code', () => {
+    const montre = champ.type === 'password', nom = montre ? 'Cacher le code' : 'Montrer le code';
+    champ.type = montre ? 'text' : 'password';
+    voir.replaceChildren(picto(montre ? 'barre' : 'oeil')); voir.title = nom; voir.setAttribute('aria-label', nom); champ.focus();
+  });
   const form = h('form', { onsubmit: async (e) => {
     e.preventDefault();
     bouton.disabled = true; retour.textContent = 'Un instant…';
@@ -487,7 +493,7 @@ function connexion(message = '') {
     }
     bouton.disabled = false;
   } }, h('label', { class: 'titre', for: 'cle' }, 'Mon code'),
-    h('input', { id: 'cle', name: 'cle', class: 'cadre champ', type: 'text', autocomplete: 'username', autocapitalize: 'none', spellcheck: 'false', required: true, maxlength: 200 }),
+    h('div', { class: 'cadre cherche' }, champ, voir),
     h('div', { style: 'text-align:center;margin-top:16px' }, bouton), retour);
   const fee = h('div', { 'aria-hidden': 'true', style: 'position:relative;width:150px;margin:0 auto;aspect-ratio:623/829' }, ['fee_ailes', 'fee_bras2', 'fee_corps2'].map((d) => h('img', { src: DESSINS[d], alt: '', style: 'position:absolute;inset:0;width:100%;height:100%' })));
   page.replaceChildren(h('header', null, h('div', { class: 'haut', style: 'justify-content:flex-end' }, h('a', { class: 'rond legende', href: 'index.html' }, picto('oeil', 32), 'Voir le site'))),
