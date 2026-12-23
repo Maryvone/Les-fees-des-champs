@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La gestion | Les fées des champs</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="same-origin">
+<link rel="stylesheet" href="site.css">
+<style>
+html{-webkit-text-size-adjust:100%}
+[hidden]{display:none!important}
+.gestion{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;box-sizing:border-box;font-family:'Playpen Sans','Comic Sans MS',sans-serif;color:#3b2130;font-size:17px;line-height:1.5}
+.gestion *{box-sizing:border-box}
+.gestion header,.gestion main{width:100%;max-width:720px;margin:0 auto}
+.gestion header{padding:12px 20px 0}
+.gestion main{padding:20px 14px 32px;display:flex;flex-direction:column;gap:20px;flex:1}
+.haut{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px}
+h1,h2{margin:0;font-family:'Emilys Candy',serif;font-weight:400;line-height:1.05}
+h1{font-size:38px;color:#b03a1e;margin-top:10px;overflow-wrap:anywhere}h2{font-size:27px;color:#6b1d54}
+.rond{cursor:pointer;border:0;background:none;padding:0;width:48px;height:48px;flex:none;display:inline-flex;align-items:center;justify-content:center;color:#7d2a63}
+button.peint{cursor:pointer;border:0;min-width:128px;min-height:62px;padding:12px 30px;color:#fff;display:inline-flex;align-items:center;justify-content:center}
+.papier{min-width:0}
+.pile{display:flex;flex-direction:column;gap:16px}
+.rang{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:2px dashed #d9b98a}
+.rang>img{flex:0 0 42px;width:42px;height:54px;object-fit:contain}
+.rang>.nom{flex:1 1 0;min-width:0;min-height:44px;display:flex;align-items:center;font-weight:700;line-height:1.3;color:#3b2130;text-decoration:none;overflow-wrap:anywhere}
+.vide>.nom{text-decoration:line-through}.vide>img{opacity:.35}
+.inter{flex:0 0 72px;width:72px;height:44px;padding:0 3px;cursor:pointer;border:2.5px solid #3b2130;border-radius:24px 20px 25px 21px/22px 25px 20px 24px;background:#e9dcc0;display:flex;align-items:center;justify-content:flex-start}
+.inter[aria-checked=true]{background:#9dbb74;justify-content:flex-end}
+.inter img{width:32px;height:32px;object-fit:contain}
+.champ{display:block;width:100%;min-height:54px;padding:4px 8px;font-size:17px;border-radius:0;-webkit-appearance:none;appearance:none}
+.champ[type=date]{-webkit-appearance:auto;appearance:auto}
+label.titre{display:flex;align-items:center;gap:8px;margin-bottom:4px;font-weight:700}
+.cherche{display:flex;align-items:center;gap:8px;color:#4f1540}
+.cherche label{display:flex;padding-left:4px}
+.cherche input{flex:1 1 0;min-width:0;min-height:44px;border:0;background:none;padding:0;color:#3b2130;font-size:17px}
+.puces{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.puces:empty{display:none}
+.puce{cursor:pointer;min-height:44px;padding:4px 12px;background:none;border:2.5px solid #6b1d54;border-radius:20px 16px 22px 17px/18px 22px 16px 20px;font-weight:700;color:#6b1d54}
+.dessins{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px}
+.dessins button{cursor:pointer;background:none;border:2.5px dashed #7d2a63;border-radius:16px 12px 18px 13px;padding:6px;height:96px}
+.dessins button[aria-pressed=true]{background:#f3d9ea;border-style:solid}
+.dessins img{width:100%;height:100%;object-fit:contain}
+.etiquettes{display:flex;flex-direction:column;gap:8px;align-items:center}
+.etiquettes .tag{display:flex;align-items:center;gap:12px;width:100%;max-width:362px;height:119px;padding:0 26px 4px 78px;color:#3a2212;text-decoration:none;font-family:'Emilys Candy',serif;font-size:27px;line-height:1.05}
+.resume{margin:0;padding:10px 0;display:flex;align-items:center;gap:14px;overflow-wrap:anywhere}.resume+.resume{border-top:2px dashed #d9b98a}
+.resume svg{flex:none}
+.bas{position:sticky;bottom:0;background:#fbe9b8;border-top:3px dashed #d9b98a;padding:6px 4px calc(8px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:clamp(20px,12vw,90px)}
+.bas a{display:flex;align-items:center;justify-content:center;min-width:64px;min-height:54px;color:#4f1540}
+.bas span{display:flex;padding:5px 12px;border-radius:22px 17px 24px 18px}
+.bas a[aria-current]{color:#a8321a}.bas a[aria-current] span{background:#fdf6e0}
+.etat{font-family:'Playpen Sans','Comic Sans MS',sans-serif;position:fixed;z-index:5;left:50%;transform:translateX(-50%);top:10px;max-width:calc(100vw - 24px);display:flex;align-items:center;gap:8px;padding:6px 16px;min-height:44px;background:#3b2130;color:#fff;border-radius:22px 18px 24px 19px;font-size:15px;line-height:1.3}
+.etat .rond{color:#fff;width:44px;height:44px;margin:-6px -10px -6px 0}
+.petit{margin:0;font-size:15px}.alerte{color:#a8321a;font-weight:700}
+@media (min-width:900px){.deux{display:grid;grid-template-columns:1fr 1fr;column-gap:32px}.gestion header,.gestion main{max-width:940px}.etiquettes{display:grid;grid-template-columns:repeat(2,362px);justify-content:center}}
+</style>
+</head>
+<body>
+<div class="soleil gestion" id="page"></div>
+<div class="etat" id="etat" role="status" hidden></div>
+<noscript>La gestion a besoin de JavaScript.</noscript>
+<script src="images.js"></script>
+<script>
+'use strict';
+const PICTOS = {
+  accueil: 'M4 12.5 12.2 5 20 12 M6.3 11v8.6h11.6V11 M10.3 19.4v-5h3.6v5',
+  plantes: 'M12 21c.3-5 .2-8 0-11 M12 14c-5 .3-7-2.3-7.200-6.400 4.500 0 7 2 7.200 6.400z M12.200 11c.2-4 2.600-6.500 7-6.700.2 4.500-2.500 6.800-7 6.700z',
+  lieux: 'M12 20.800c-4-4.600-6-7.800-5.900-10.800C6.200 6.500 8.700 4 12 4s5.900 2.500 5.900 6c0 3-1.900 6.200-5.900 10.800z M12 12.300a2.300 2.300 0 1 0 0-4.600 2.300 2.300 0 0 0 0 4.600z',
+  plus: 'M12 4.800v14.400 M4.800 12.200h14.400', croix: 'M6.200 6l11.700 12 M17.800 6.200L6 17.800',
+  oeil: 'M2.800 12.200C5.400 8 8.500 6 12 6s6.700 2 9.200 6.200c-2.500 4-5.700 6-9.200 6s-6.700-2-9.200-6z M12 15a2.900 2.900 0 1 0 0-5.800 2.900 2.900 0 0 0 0 5.800z',
+  retour: 'M19.500 12H5 M11 5.500L4.500 12l6.500 6.300', coche: 'M4.500 12.800l5 5.200L19.800 6.500',
+  poubelle: 'M4.500 7h15 M9.500 7V4.300h5V7 M6.500 7.200l1 12.600h9l1-12.600 M10.300 10.500v6 M13.700 10.500v6',
+  envoi: 'M3.500 11.500L20.500 4l-5.200 16.300-3.800-6.500z M11.500 13.800L20 4.500', avant: 'M8.500 5L4.200 9.200l4.300 4.300 M4.500 9.200h9.200a5.200 5.200 0 0 1 0 10.400H8',
+  date: 'M4.200 6h15.600v13.600H4.200z M4.500 10.300h15 M8.300 3.800v4 M15.700 3.800v4', sachet: 'M6.500 8.200h11l1 12h-13z M7.500 8L6.800 4h10.400l-.7 4 M8.500 8.100c2 1.500 5 1.500 7 0',
+  alerte: 'M12 4L21 19.500H3z M12 10v4.500 M12 17v.3', loupe: 'M10.500 17a6.500 6.500 0 1 0 0-13 6.500 6.500 0 0 0 0 13z M15.300 15.500l4.900 4.900',
+  sortir: 'M13.500 4.500H5v15h8.500 M10 12h10 M16.500 8.300l3.700 3.700-3.700 3.700',
+};
+const DESSINS_FLEURS = { camomille: 'camomille', bleuet: 'bleuet', romarin: 'romarin', menthe: 'menthe', ortie: 'ortie', souci: 'souci', monarde: 'monarde', mauve: 'mauve', sureau: 'sureau', sauge: 'sauge', aubepine: 'aubépine', melisse: 'mélisse', lavande: 'lavande', coquelicot: 'coquelicot', achillee: 'achillée', sachet: 'sachet' };
+const PLANTES = ['Angélique', 'Artichaut', 'Aubépine', 'Bardane', 'Bleuet', 'Calendula', 'Camomille', 'Camomille matricaire', 'Camomille romaine', 'Cassis', 'Eschscholtzia', 'Framboisier', 'Frêne', 'Guimauve', 'Hysope', 'Laurier', 'Mauve', 'Mélisse', 'Menthe', 'Menthe poivrée', 'Menthe verte', 'Monarde', 'Myrtille', 'Noisetier', 'Origan', 'Ortie', 'Plantain', 'Prêle', 'Reine-des-prés', 'Romarin', 'Ronce', 'Rose', 'Sauge', 'Sureau', 'Tilleul', 'Verveine', 'Verveine citronnelle'];
+const ASPIRINE = 'Contre-indiqué en cas de sensibilité à l\'aspirine.';
+const JOURS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
+
+const page = document.getElementById('page'), etat = document.getElementById('etat');
+let D = null, sha = '', garde = '', brouillon = null, minuterie = 0, envoi = null, cacheEtat = 0;
+
+// --- petits outils
+function h(balise, props, ...enfants) {
+  const n = document.createElement(balise);
+  for (const [k, v] of Object.entries(props || {})) {
+    if (v == null || v === false) continue;
+    if (k.startsWith('on')) n[k] = v; else if (k === 'value') n.value = v; else n.setAttribute(k, v === true ? '' : v);
+  }
+  n.append(...enfants.flat().filter((e) => e != null && e !== false));
+  return n;
+}
+function picto(nom, taille = 30) {
+  const ns = 'http://www.w3.org/2000/svg', s = document.createElementNS(ns, 'svg'), p = document.createElementNS(ns, 'path');
+  for (const [k, v] of Object.entries({ width: taille, height: taille, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' })) s.setAttribute(k, v);
+  p.setAttribute('d', PICTOS[nom]); s.append(p);
+  return s;
+}
+const rond = (nom, libelle, onclick) => h('button', { type: 'button', class: 'rond', 'aria-label': libelle, title: libelle, onclick }, picto(nom));
+const gros = (nom, libelle, type = 'button', onclick) => h('button', { type, class: 'peint', 'aria-label': libelle, title: libelle, onclick }, picto(nom, 34));
+const image = (nom) => h('img', { src: DESSINS[nom] || DESSINS.sachet, alt: '' });
+const simple = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+const contient = (t, q) => simple(t).includes(simple(q));
+const propre = (t) => t.trim().replace(/\s+/g, ' ');
+const nouvelId = (t, L) => { const b = simple(t).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'x'; let i = b, n = 2; while (L.some((x) => x.id === i)) i = `${b}-${n++}`; return i; };
+const iso = (d = new Date()) => d.toLocaleDateString('en-CA', { timeZone: 'Europe/Paris' });
+const lisible = (j, options = { weekday: 'long', day: 'numeric', month: 'long' }) => new Date(`${j}T12:00:00Z`).toLocaleDateString('fr-FR', { ...options, timeZone: 'UTC' });
+const jourDe = (t) => JOURS.findIndex((j) => simple(t).includes(j));
+function prochain(nom) { // date du prochain marché
+  const d = new Date(`${iso()}T12:00:00Z`);
+  let n = (jourDe(nom) - d.getUTCDay() + 7) % 7;
+  const heure = Number(new Date().toLocaleString('en-GB', { timeZone: 'Europe/Paris', hour: '2-digit', hour12: false }));
+  if (n === 0 && heure >= (/soir|apres-midi/.test(simple(nom)) ? 21 : 14)) n = 7; // le marché du jour est fini
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}
+const absent = (m) => Boolean(m.absent) && m.absent >= prochain(m.nom);
+const aVenir = (r) => (r.fin || r.date) >= iso();
+
+// --- serveur
+async function appel(corps, options) {
+  const r = await fetch('/api/gestion', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify(corps), ...options });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw Object.assign(new Error(j.erreur || 'panne'), { statut: r.status });
+  return j;
+}
+function dit(texte, bouton, duree) {
+  clearTimeout(cacheEtat);
+  etat.replaceChildren(texte, ...(bouton ? [bouton] : []));
+  etat.hidden = false;
+  if (duree) cacheEtat = setTimeout(() => { etat.hidden = true; }, duree);
+}
+const contenu = () => JSON.stringify(D);
+// Regroupe les changements rapprochés : une seule mise en ligne au lieu de plusieurs.
+function change(annulation) {
+  clearTimeout(minuterie);
+  minuterie = setTimeout(enregistre, annulation ? 7000 : 2500);
+  if (annulation) dit(annulation.texte, rond('avant', 'Annuler', () => { D = JSON.parse(annulation.etat); etat.hidden = true; change(); affiche(); }), 7000);
+}
+async function enregistre() {
+  clearTimeout(minuterie); minuterie = 0;
+  if (envoi) { await envoi; if (contenu() !== garde && !minuterie) return enregistre(); return; }
+  if (!D || contenu() === garde) return;
+  const texte = contenu();
+  dit('J\'enregistre…');
+  envoi = appel({ action: 'enregistrer', donnees: D, sha }).then((j) => {
+    sha = j.sha; garde = texte;
+    dit('Enregistré. En ligne dans une minute environ.', null, 3500);
+  }).catch(async (e) => {
+    if (e.statut === 401) { etat.hidden = true; connexion('Le temps de se reconnecter, rien n\'est perdu.'); return; }
+    if (e.statut === 409) {
+      try { await charge(); affiche(); dit('Le site avait changé ailleurs. Voici la dernière version : il faut refaire le dernier changement.', null, 9000); return; } catch { /* message ci-dessous */ }
+    }
+    dit('Pas enregistré. Vérifier le réseau.', rond('avant', 'Réessayer', enregistre));
+  }).finally(() => { envoi = null; });
+  await envoi;
+  if (D && garde === texte && contenu() !== garde && !minuterie) return enregistre();
+}
+async function charge() {
+  const j = await appel({ action: 'lire' });
+  D = j.donnees; sha = j.sha; garde = contenu();
+}
+// Si la page se ferme avant l'enregistrement, on l'envoie quand même.
+addEventListener('pagehide', () => {
+  valideFiche();
+  if (D && !envoi && contenu() !== garde) appel({ action: 'enregistrer', donnees: D, sha }, { keepalive: true }).then((j) => { sha = j.sha; garde = contenu(); }).catch(() => {});
+});
+addEventListener('beforeunload', (e) => { if (envoi) e.preventDefault(); });
+
+// --- morceaux d'écran
+const entete = (titre, retour) => h('header', null,
+  h('div', { class: 'haut' },
+    retour ? h('a', { class: 'rond', href: retour, 'aria-label': 'Retour', title: 'Retour' }, picto('retour', 32)) : h('strong', { style: 'font-size:15px' }, 'Les fées des champs'),
+    h('a', { class: 'rond', href: 'index.html', 'aria-label': 'Voir le site', title: 'Voir le site' }, picto('oeil', 32))),
+  h('h1', null, titre));
+const menu = (ici) => h('nav', { class: 'bas', 'aria-label': 'Menu de gestion' },
+  [['accueil', 'Accueil'], ['plantes', 'Mes plantes'], ['lieux', 'Où me trouver']].map(([id, nom]) =>
+    h('a', { href: '#' + id, 'aria-label': nom, title: nom, 'aria-current': id === ici && 'page' }, h('span', null, picto(id, 36)))));
+const interrupteur = (libelle, on, onclick) => h('button', { type: 'button', role: 'switch', class: 'inter', 'aria-checked': String(on), 'aria-label': libelle, onclick }, image('coeur'));
+// Champ qui filtre pendant la frappe. « ajoute » affiche un + quand rien ne correspond.
+function cherche({ id, libelle, exemple, dessine, ajoute }) {
+  const plus = ajoute && rond('plus', 'Ajouter', () => lance());
+  const lance = () => { const t = propre(champ.value); if (!t || !plus || plus.hidden) return; if (ajoute(t) === false) return; champ.value = ''; maj(); };
+  const champ = h('input', { id, type: 'text', autocomplete: 'off', enterkeyhint: ajoute ? 'done' : 'search', placeholder: exemple, maxlength: 80, oninput: () => maj(), onkeydown: (e) => { if (e.key === 'Enter') { e.preventDefault(); lance(); } } });
+  const maj = () => { const n = dessine(propre(champ.value)); if (plus) plus.hidden = !propre(champ.value) || n > 0; };
+  const boite = h('div', { class: 'cadre cherche' }, h('label', { for: id, 'aria-label': libelle }, picto('loupe', 26)), champ, plus);
+  maj();
+  return Object.assign(boite, { maj });
+}
+function rangProduit(p) {
+  const r = h('div', { class: 'rang' + (p.epuise ? ' vide' : '') }, image(p.dessin),
+    p.plantes ? h('a', { class: 'nom', href: '#tisane/' + p.id }, p.nom) : h('span', { class: 'nom' }, p.nom));
+  const b = interrupteur(`Il en reste, ${p.nom}`, !p.epuise, () => {
+    p.epuise = !p.epuise; b.setAttribute('aria-checked', String(!p.epuise)); r.classList.toggle('vide', p.epuise); change();
+  });
+  r.append(b);
+  return r;
+}
+const trouve = (q) => (p) => !q || contient(p.nom, q) || (p.plantes || []).some((x) => contient(x, q));
+
+// --- écrans
+function accueil() {
+  const resultats = h('div'), reste = h('strong');
+  const compte = () => { const n = D.tisanes.filter((t) => !t.epuise).length; reste.textContent = `${n} sur ${D.tisanes.length}`; };
+  resultats.addEventListener('click', () => compte());
+  compte();
+  const lieu = [...D.rendezvous.filter(aVenir).map((r) => ({ d: r.date, t: r.quoi })), ...D.marches.filter((m) => jourDe(m.nom) >= 0).map((m) => { let d = prochain(m.nom); if (m.absent === d) { const s = new Date(`${d}T12:00:00Z`); s.setUTCDate(s.getUTCDate() + 7); d = s.toISOString().slice(0, 10); } return { d, t: m.nom.split(',')[0] }; })].sort((a, b) => a.d.localeCompare(b.d))[0];
+  const etiquette = (href, p, texte) => h('a', { class: 'tag', href }, picto(p, 42), texte);
+  page.replaceChildren(entete('Bonjour Céline'), h('main', null,
+    h('div', { style: 'padding:0 6px' }, cherche({ id: 'a-q', libelle: 'Chercher une tisane', exemple: 'dodo, zen, miel…', dessine: (q) => { const l = q ? [...D.tisanes, ...D.produits].filter(trouve(q)).slice(0, 6) : []; resultats.replaceChildren(...l.map(rangProduit)); return l.length; } }), resultats),
+    h('div', { class: 'etiquettes' }, etiquette('#plantes', 'sachet', 'Il n\'y en a plus'), etiquette('#lieux', 'lieux', 'Où je serai')),
+    h('section', { class: 'papier', 'aria-label': 'En ce moment sur le site' },
+      h('p', { class: 'resume' }, picto('sachet'), h('span', null, reste, ' tisanes')),
+      lieu && h('p', { class: 'resume' }, picto('date'), h('span', null, h('strong', null, lieu.t), ', ', lisible(lieu.d)))),
+    h('div', { style: 'text-align:center' }, rond('sortir', 'Me déconnecter', async () => { await enregistre(); await appel({ action: 'sortir' }).catch(() => {}); D = null; connexion(); }))), menu('accueil'));
+}
+function plantes() {
+  const tisanes = h('div', { class: 'deux' }), autres = h('div', { class: 'deux' }), s2 = h('section', { class: 'papier' }, h('h2', null, 'Et aussi'), autres), s1 = h('section', { class: 'papier' }, h('h2', null, 'Tisanes'), tisanes);
+  page.replaceChildren(entete('Mes plantes'), h('main', null,
+    h('div', { style: 'padding:0 6px' }, cherche({
+      id: 'p-q', libelle: 'Chercher ou ajouter une tisane', exemple: 'dodo, mélisse…',
+      dessine: (q) => { const t = D.tisanes.filter(trouve(q)), a = D.produits.filter(trouve(q)); tisanes.replaceChildren(...t.map(rangProduit)); autres.replaceChildren(...a.map(rangProduit)); s1.hidden = !t.length; s2.hidden = !a.length; return t.length + a.length; },
+      ajoute: (nom) => { const t = { id: nouvelId(nom, D.tisanes), nom, dessin: 'sachet', plantes: [], precaution: '', epuise: false }; D.tisanes.push(t); change(); location.hash = 'tisane/' + t.id; },
+    })), s1, s2), menu('plantes'));
+}
+function fiche(id) {
+  const t = D.tisanes.find((x) => x.id === id);
+  if (!t) { location.replace('#plantes'); return; }
+  const b = brouillon = JSON.parse(JSON.stringify(t));
+  const lignes = h('div'), puces = h('div', { class: 'puces' }), precaution = h('textarea', { id: 'f-pre', class: 'cadre champ', rows: 3, maxlength: 300, value: b.precaution, oninput: (e) => { b.precaution = e.target.value; } });
+  const dessineLignes = () => lignes.replaceChildren(...b.plantes.map((p) => h('div', { class: 'rang', style: 'padding:0' }, h('span', { style: 'flex:1 1 0;min-width:0;overflow-wrap:anywhere' }, p), rond('croix', `Enlever ${p}`, () => { b.plantes = b.plantes.filter((x) => x !== p); dessineLignes(); }))));
+  const met = (p) => {
+    if (!b.plantes.some((x) => simple(x) === simple(p))) b.plantes.push(p);
+    // Même précaution que sur le reste du site pour cette plante.
+    if (simple(p).includes('reine-des-pres') && !b.precaution.trim()) { b.precaution = precaution.value = ASPIRINE; dit('Précaution ajoutée pour la reine-des-prés.', null, 5000); }
+    dessineLignes();
+  };
+  const q = cherche({ id: 'f-q', libelle: 'Chercher ou ajouter une plante', exemple: 'Une plante', ajoute: met,
+    dessine: (v) => { const l = v ? PLANTES.filter((p) => contient(p, v) && !b.plantes.includes(p)).slice(0, 5) : []; puces.replaceChildren(...l.map((p) => h('button', { type: 'button', class: 'puce', onclick: () => { met(p); q.querySelector('input').value = ''; q.maj(); } }, p))); return v && b.plantes.some((x) => simple(x) === simple(v)) ? 1 : l.length; } });
+  const boutons = Object.entries(DESSINS_FLEURS).map(([d, nom]) => h('button', { type: 'button', 'aria-label': `Dessin ${nom}`, title: nom, 'aria-pressed': String(b.dessin === d), onclick: (e) => { b.dessin = d; for (const x of boutons) x.setAttribute('aria-pressed', String(x === e.currentTarget)); } }, image(d)));
+  const reste = h('strong', { style: 'flex:1 1 0' }, b.epuise ? 'Épuisé' : 'Il en reste');
+  const inter = interrupteur('Il en reste', !b.epuise, () => { b.epuise = !b.epuise; inter.setAttribute('aria-checked', String(!b.epuise)); reste.textContent = b.epuise ? 'Épuisé' : 'Il en reste'; });
+  dessineLignes();
+  page.replaceChildren(entete(t.nom, '#plantes'), h('main', null,
+    h('section', { class: 'papier pile' }, h('div', { style: 'display:flex;align-items:center;gap:12px' }, reste, inter),
+      h('div', null, h('label', { class: 'titre', for: 'f-nom' }, 'Son nom'), h('input', { id: 'f-nom', class: 'cadre champ', type: 'text', maxlength: 80, value: b.nom, oninput: (e) => { b.nom = e.target.value; } })),
+      h('div', null, h('strong', null, 'Dedans, il y a'), lignes, h('div', { style: 'height:10px' }), q, puces),
+      h('div', null, h('label', { class: 'titre alerte', for: 'f-pre' }, picto('alerte', 28), 'Précaution'), precaution),
+      h('div', null, h('strong', null, 'Son dessin'), h('div', { class: 'dessins', style: 'margin-top:6px' }, boutons))),
+    h('div', { style: 'text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px' },
+      gros('coche', 'Enregistrer', 'button', () => { location.hash = 'plantes'; }),
+      rond('poubelle', 'Retirer du site', () => { const avant = contenu(); brouillon = null; D.tisanes = D.tisanes.filter((x) => x.id !== id); location.hash = 'plantes'; change({ texte: `« ${t.nom} » est retirée.`, etat: avant }); }))), menu('plantes'));
+}
+// La fiche s'enregistre avec la coche, et aussi quand on la quitte.
+function valideFiche() {
+  const b = brouillon; brouillon = null;
+  const t = b && D && D.tisanes.find((x) => x.id === b.id);
+  if (!t) return;
+  b.nom = propre(b.nom) || t.nom; b.precaution = propre(b.precaution);
+  if (JSON.stringify(t) !== JSON.stringify(b)) { Object.assign(t, b); change(); }
+}
+function lieux() {
+  const marches = h('div'), depots = h('div'), dates = h('div'), aide = h('p', { class: 'petit alerte', role: 'alert' });
+  const retire = (cle, garde_, texte) => { const avant = contenu(); D[cle] = D[cle].filter(garde_); change({ texte, etat: avant }); };
+  const qm = cherche({ id: 'l-m', libelle: 'Chercher ou ajouter un marché', exemple: 'Commune, jour',
+    dessine: (q) => {
+      aide.textContent = '';
+      const l = D.marches.filter((m) => !q || contient(m.nom, q));
+      marches.replaceChildren(...l.map((m) => {
+        const nom = h('span', { class: 'nom' }, m.nom), note = h('p', { class: 'petit' }), r = h('div', { class: 'rang' + (absent(m) ? ' vide' : ''), style: 'border:0;padding:4px 0' }, nom);
+        const phrase = () => { note.textContent = absent(m) ? `Absente ${lisible(m.absent)}` : `Présente ${lisible(prochain(m.nom))}`; note.className = 'petit' + (absent(m) ? ' alerte' : ''); };
+        const i = interrupteur(`J'y suis, ${m.nom}`, !absent(m), () => { m.absent = absent(m) ? null : prochain(m.nom); i.setAttribute('aria-checked', String(!absent(m))); r.classList.toggle('vide', absent(m)); phrase(); change(); });
+        r.append(rond('croix', `Enlever ${m.nom}`, () => { retire('marches', (x) => x !== m, 'Marché enlevé.'); qm.maj(); }), i); phrase();
+        return h('div', { style: 'padding:6px 0 10px;border-bottom:2px dashed #d9b98a' }, r, note);
+      }));
+      return l.length;
+    },
+    ajoute: (nom) => { if (jourDe(nom) < 0) { aide.textContent = 'Il manque le jour. Par exemple : Landerneau, le samedi matin.'; return false; } D.marches.push({ id: nouvelId(nom, D.marches), nom, absent: null }); change(); } });
+  const qd = cherche({ id: 'l-d', libelle: 'Chercher ou ajouter un dépôt', exemple: 'Boutique, commune',
+    dessine: (q) => { const l = D.depots.filter((d) => !q || contient(d, q)); depots.replaceChildren(...l.map((d) => h('div', { class: 'rang', style: 'padding:2px 0' }, h('span', { style: 'flex:1 1 0;min-width:0;overflow-wrap:anywhere' }, d), rond('croix', `Enlever ${d}`, () => { retire('depots', (x) => x !== d, 'Dépôt enlevé.'); qd.maj(); })))); return l.length; },
+    ajoute: (nom) => { D.depots.push(nom); change(); } });
+  const dessineDates = () => dates.replaceChildren(...D.rendezvous.filter(aVenir).sort((a, b) => a.date.localeCompare(b.date)).map((r) => h('div', { class: 'rang', style: 'padding:6px 0' },
+    h('span', { style: 'flex:1 1 0;min-width:0;line-height:1.35;overflow-wrap:anywhere' }, h('strong', null, r.quoi), h('br'), lisible(r.date) + (r.fin ? ` au ${lisible(r.fin)}` : '') + (r.heures ? `, ${r.heures}` : '')),
+    rond('croix', `Enlever ${r.quoi}`, () => { retire('rendezvous', (x) => x !== r, 'Date enlevée.'); dessineDates(); }))));
+  dessineDates();
+  const champ = (id, nom, props) => h('div', { style: 'min-width:0' }, h('label', { class: 'titre', for: id }, nom), h('input', { id, name: id, class: 'cadre champ', ...props }));
+  const erreur = h('p', { class: 'petit alerte', role: 'alert' });
+  const form = h('form', { class: 'pile', novalidate: true, onsubmit: (e) => {
+    e.preventDefault();
+    const v = Object.fromEntries(new FormData(form)), quoi = propre(v['r-quoi']), date = v['r-date'], fin = v['r-fin'] > date ? v['r-fin'] : null;
+    if (!quoi || !date) { erreur.textContent = 'Il manque le nom ou la date.'; return; }
+    if ((fin || date) < iso()) { erreur.textContent = 'Cette date est déjà passée.'; return; }
+    erreur.textContent = '';
+    D.rendezvous = D.rendezvous.filter(aVenir); // les dates passées s'effacent
+    D.rendezvous.push({ id: nouvelId(quoi, D.rendezvous), quoi, date, fin, heures: propre(v['r-heures']) });
+    form.reset(); dessineDates(); change();
+  } }, champ('r-quoi', 'Quoi et où', { type: 'text', maxlength: 140, placeholder: 'La fête, la commune' }),
+    h('div', { style: 'display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px' }, champ('r-date', 'Quel jour', { type: 'date', min: iso() }), champ('r-fin', 'Jusqu\'au', { type: 'date', min: iso() })),
+    champ('r-heures', 'Horaires', { type: 'text', maxlength: 60, placeholder: 'de 10 h à 18 h' }), erreur, h('div', null, gros('plus', 'L\'annoncer', 'submit')));
+  page.replaceChildren(entete('Où me trouver'), h('main', null,
+    h('section', { class: 'papier' }, h('h2', null, 'Au marché'), marches, h('div', { style: 'height:12px' }), qm, aide),
+    h('section', { class: 'papier pile' }, h('h2', null, 'Un salon, une fête'), dates, form),
+    h('section', { class: 'papier' }, h('h2', null, 'En dépôt'), depots, h('div', { style: 'height:12px' }), qd)), menu('lieux'));
+}
+function connexion(message = '') {
+  const retour = h('p', { class: 'petit', role: 'status', style: 'margin-top:12px' }, message);
+  const bouton = gros('envoi', 'Entrer', 'submit');
+  const form = h('form', { onsubmit: async (e) => {
+    e.preventDefault();
+    bouton.disabled = true; retour.textContent = 'Un instant…';
+    try {
+      const j = await appel({ action: 'connexion', cle: form.cle.value });
+      if (j.entree) { await demarre(); return; }
+      form.replaceChildren(h('h2', null, 'Le lien est parti'), h('p', null, 'Il est dans la boîte mail, si l\'adresse est la bonne. Il marche pendant 15 minutes. Sinon, regarder dans les indésirables.'), rond('avant', 'Recommencer', () => connexion()));
+      return;
+    } catch (x) {
+      retour.textContent = { refus: 'Ce n\'est pas le bon code.', 'sans-mail': 'Le lien par e-mail n\'est pas encore réglé. Entrer avec le code.', reglages: 'Il reste un réglage à faire dans Vercel.', envoi: 'L\'e-mail n\'est pas parti. Essayer avec le code.' }[x.message] || 'Ça n\'a pas marché. Vérifier le réseau et réessayer.';
+    }
+    bouton.disabled = false;
+  } }, h('label', { class: 'titre', for: 'cle' }, 'Mon adresse e-mail ou mon code'),
+    h('input', { id: 'cle', name: 'cle', class: 'cadre champ', type: 'text', autocomplete: 'username', autocapitalize: 'none', spellcheck: 'false', required: true, maxlength: 200 }),
+    h('div', { style: 'text-align:center;margin-top:16px' }, bouton), retour);
+  const fee = h('div', { 'aria-hidden': 'true', style: 'position:relative;width:150px;margin:0 auto;aspect-ratio:623/829' }, ['fee_ailes', 'fee_bras2', 'fee_corps2'].map((d) => h('img', { src: DESSINS[d], alt: '', style: 'position:absolute;inset:0;width:100%;height:100%' })));
+  page.replaceChildren(h('header', null, h('div', { class: 'haut', style: 'justify-content:flex-end' }, h('a', { class: 'rond', href: 'index.html', 'aria-label': 'Voir le site', title: 'Voir le site' }, picto('oeil', 32)))),
+    h('main', { style: 'max-width:420px' }, fee, h('h1', { style: 'text-align:center;margin:0' }, 'L\'envers du jardin'), h('section', { class: 'papier' }, form)));
+}
+function affiche() {
+  if (!D) return;
+  const [ecran, id] = location.hash.slice(1).split('/');
+  ({ plantes, lieux, tisane: () => fiche(id) }[ecran] || accueil)();
+}
+addEventListener('hashchange', () => {
+  if (location.hash.startsWith('#lien=')) { demarre(); return; }
+  if (!D) return;
+  valideFiche(); affiche(); scrollTo(0, 0);
+});
+async function demarre() {
+  const lien = /^#lien=(.+)$/.exec(location.hash);
+  try {
+    if (lien) { history.replaceState(null, '', location.pathname); await appel({ action: 'lien', jeton: lien[1] }); }
+    if (D && contenu() !== garde) { affiche(); await enregistre(); return; } // session expirée avec des changements en attente
+    await charge(); affiche();
+  } catch (e) {
+    if (e.message === 'lien') connexion('Ce lien n\'est plus valable. En demander un autre.');
+    else if (e.statut === 401) connexion();
+    else if (e.message === 'reglages') connexion('Il reste un réglage à faire dans Vercel.');
+    else page.replaceChildren(h('main', null, h('section', { class: 'papier' }, h('p', null, 'La gestion ne répond pas pour le moment.'), rond('avant', 'Réessayer', () => location.reload()))));
+  }
+}
+demarre();
+</script>
+</body>
+</html>

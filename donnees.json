@@ -1,0 +1,183 @@
+{
+  "tisanes": [
+    {
+      "id": "les-fees-minines",
+      "nom": "Les Fées minines",
+      "dessin": "camomille",
+      "plantes": [
+        "Framboisier",
+        "Mélisse",
+        "Camomille"
+      ],
+      "precaution": "",
+      "epuise": false
+    },
+    {
+      "id": "les-fees-articulaires",
+      "nom": "Les Fées articulaires",
+      "dessin": "bleuet",
+      "plantes": [
+        "Frêne",
+        "Cassis",
+        "Reine-des-prés",
+        "Bleuet"
+      ],
+      "precaution": "Contre-indiqué en cas de sensibilité à l'aspirine.",
+      "epuise": false
+    },
+    {
+      "id": "les-fees-toniques",
+      "nom": "Les Fées toniques",
+      "dessin": "romarin",
+      "plantes": [
+        "Romarin",
+        "Ortie",
+        "Origan"
+      ],
+      "precaution": "",
+      "epuise": false
+    },
+    {
+      "id": "les-fees-vitalite",
+      "nom": "Les Fées vitalité",
+      "dessin": "menthe",
+      "plantes": [
+        "Menthe verte",
+        "Hysope",
+        "Prêle"
+      ],
+      "precaution": "",
+      "epuise": false
+    },
+    {
+      "id": "les-fees-drainantes",
+      "nom": "Les Fées drainantes",
+      "dessin": "ortie",
+      "plantes": [
+        "Frêne",
+        "Ortie",
+        "Sureau"
+      ],
+      "precaution": "",
+      "epuise": false
+    },
+    {
+      "id": "les-fees-digestives",
+      "nom": "Les Fées digestives",
+      "dessin": "souci",
+      "plantes": [
+        "Menthe verte",
+        "Calendula",
+        "Monarde",
+        "Angélique"
+      ],
+      "precaution": "",
+      "epuise": false
+    },
+    {
+      "id": "les-fees-fraicheur",
+      "nom": "Les Fées fraîcheur",
+      "dessin": "monarde",
+      "plantes": [
+        "Menthe",
+        "Verveine",
+        "Monarde"
+      ],
+      "precaution": "",
+      "epuise": false
+    },
+    {
+      "id": "les-fees-en-fleurs",
+      "nom": "Les Fées en fleurs",
+      "dessin": "mauve",
+      "plantes": [
+        "Guimauve",
+        "Mauve",
+        "Calendula",
+        "Camomille"
+      ],
+      "precaution": "",
+      "epuise": false
+    },
+    {
+      "id": "les-fees-respi",
+      "nom": "Les Fées respi",
+      "dessin": "sureau",
+      "plantes": [
+        "Ortie",
+        "Plantain",
+        "Sureau"
+      ],
+      "precaution": "",
+      "epuise": false
+    },
+    {
+      "id": "les-fees-ange-in",
+      "nom": "Les Fées ange-in",
+      "dessin": "sauge",
+      "plantes": [
+        "Sauge",
+        "Ronce",
+        "Origan"
+      ],
+      "precaution": "",
+      "epuise": false
+    },
+    {
+      "id": "les-fees-zen",
+      "nom": "Les Fées zen",
+      "dessin": "aubepine",
+      "plantes": [
+        "Mélisse",
+        "Aubépine"
+      ],
+      "precaution": "",
+      "epuise": false
+    },
+    {
+      "id": "les-fees-dodo",
+      "nom": "Les Fées dodo",
+      "dessin": "melisse",
+      "plantes": [
+        "Mélisse",
+        "Eschscholtzia"
+      ],
+      "precaution": "",
+      "epuise": false
+    }
+  ],
+  "produits": [
+    {
+      "id": "baumes",
+      "nom": "Baumes",
+      "dessin": "baume",
+      "epuise": false
+    },
+    {
+      "id": "hydrolats",
+      "nom": "Hydrolats",
+      "dessin": "flacon",
+      "epuise": false
+    },
+    {
+      "id": "miels",
+      "nom": "Miels",
+      "dessin": "miel",
+      "epuise": false
+    }
+  ],
+  "marches": [
+    {
+      "id": "sizun",
+      "nom": "Sizun, le mercredi matin",
+      "absent": null
+    }
+  ],
+  "rendezvous": [],
+  "depots": [
+    "Les Orties, au Tréhou",
+    "Biocoop de Landivisiau",
+    "Épicerie de Locmélar",
+    "Épicerie de Saint-Cadou"
+  ]
+}

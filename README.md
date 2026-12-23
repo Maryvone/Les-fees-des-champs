@@ -4,11 +4,26 @@ Site vitrine de Céline Fichou, paysanne herboriste à Saint-Eloy. Pages HTML si
 
 ## Mettre en ligne
 
-1. Dans un dépôt GitHub (privé de préférence), déposer à la racine tous les fichiers, sauf les deux suivants.
-2. Deux fichiers vont dans un dossier. Dans GitHub : Add file > Create new file, taper le nom complet, puis coller le contenu.
+1. Dans un dépôt GitHub (privé de préférence), déposer à la racine tous les fichiers, sauf les trois suivants.
+2. Trois fichiers vont dans un dossier. Dans GitHub : Add file > Create new file, taper le nom complet, puis coller le contenu.
    - `contact.mjs` devient `api/contact.mjs`
+   - `gestion.mjs` devient `api/gestion.mjs`
    - `facebook.yml` devient `.github/workflows/facebook.yml`
 3. Dans Vercel : Add New > Project, choisir le dépôt, preset « Other », Deploy.
+
+## La gestion (`gestion.html`)
+
+Céline y règle les tisanes, ce qui est épuisé, les marchés, les dates et les dépôts. Chaque enregistrement met à jour `donnees.json` dans ce dépôt, puis Vercel remet le site en ligne. L'historique des versions reste dans GitHub.
+
+1. Sur GitHub : Settings > Developer settings > Fine-grained tokens > Generate new token. Accès : « Only select repositories », ce dépôt seulement. Permission : Contents, « Read and write ». Noter la date d'expiration : il faudra refaire un jeton à ce moment-là.
+2. Dans Vercel > Settings > Environment Variables :
+   - `GESTION_GITHUB_TOKEN` : ce jeton
+   - `GESTION_CODE` : le code d'entrée, 16 caractères au moins, par exemple quatre mots sans rapport entre eux
+3. Redéployer, puis ouvrir `/gestion.html` et entrer le code. L'appareil reste connecté 180 jours.
+
+Le lien par e-mail marche en plus du code dès que `RESEND_API_KEY` et `CONTACT_TO` sont réglées (voir plus bas).
+
+Changer le code ou le jeton déconnecte tous les appareils. **Une fois la gestion utilisée, ne plus redéposer `donnees.json` à la main** : cela effacerait les changements de Céline.
 
 ## Recevoir les questions par e-mail
 
@@ -55,9 +70,9 @@ Si le site change d'adresse, remplacer `https://les-fees-des-champs.vercel.app/`
 ## À compléter avant l'ouverture
 
 - [ ] Photo de Céline : `celine.jpg`, à la racine, format portrait 3/4. Le cadre reste masqué tant qu'elle manque.
-- [ ] `plantes.html` : liste de 2017 à mettre à jour, puis retirer la mention entre crochets.
+- [ ] `plantes.html` : liste de 2017 à mettre à jour (tisanes dans la gestion, plantes simples dans le fichier), puis retirer la mention entre crochets.
 - [ ] Logos bio : remplacer le dessin `bio` de `images.js` par les fichiers officiels et `[FR-BIO-numéro]` par le vrai code, dans les 6 pages.
-- [ ] `ou-me-trouver.html` : vérifier les dépôts.
+- [ ] Vérifier les dépôts, dans la gestion.
 - [ ] Faire relire les textes par Céline, et ajouter une page de mentions légales.
 - [ ] Retirer la ligne `noindex` des 6 pages, pour que Google trouve le site.
 
