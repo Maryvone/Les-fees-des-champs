@@ -1,0 +1,142 @@
+// Les fées des champs : carnet (actualités) et formulaire de question.
+const ILLUSTRATIONS = { 'Au jardin': DESSINS.aubepine, 'Rendez-vous': DESSINS.coquelicot, 'De retour en sachet': DESSINS.sachet };
+const PAR_PAGE = 20;
+
+for (const i of document.querySelectorAll('[data-img]')) i.src = DESSINS[i.dataset.img];
+
+const el = (balise, style, texte) => {
+  const n = document.createElement(balise);
+  if (style) n.style.cssText = style;
+  if (texte) n.textContent = texte;
+  return n;
+};
+const dateLisible = (a) => {
+  const d = a.evenement || a.date;
+  if (!d) return a.quand || '';
+  return new Date(d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Paris' });
+};
+const aujourdhui = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Paris' });
+const passe = (a) => Boolean(a.evenement) && a.evenement < aujourdhui();
+const court = (t, n) => (t.length > n ? t.slice(0, n).replace(/\s+\S*$/, '') + '…' : t);
+
+function carte(a) {
+  const c = el('article');
+  c.className = 'papier';
+  if (a.image) {
+    const i = el('img', 'display:block;width:100%;aspect-ratio:4/3;object-fit:cover;margin-bottom:12px');
+    i.src = a.image; i.alt = ''; i.loading = 'lazy';
+    c.append(i);
+  }
+  const p = el('p', 'margin:0 0 8px;font-size:15px');
+  const d = dateLisible(a);
+  p.append(el('strong', '', a.rubrique), d ? ', ' + d : '');
+  c.append(p, el('p', 'margin:0;font-size:21px;line-height:1.45;font-weight:700;overflow-wrap:anywhere', court(a.texte, 180)));
+  if (a.lien) c.append(lien(a));
+  return c;
+}
+function lien(a) {
+  const l = el('a', 'display:inline-block;padding:10px 0 0;font-size:16px', 'Voir sur Facebook');
+  l.href = a.lien;
+  return l;
+}
+function ligne(a) {
+  const r = el('article', 'display:flex;flex-wrap:wrap;gap:4px 24px;align-items:center;padding:14px 0;border-top:2px dashed #d9b98a');
+  const i = el('img', a.image ? 'flex:0 0 96px;width:96px;height:72px;object-fit:cover' : 'flex:0 0 96px;width:96px;height:66px;object-fit:contain');
+  i.src = a.image || ILLUSTRATIONS[a.rubrique] || ILLUSTRATIONS['Au jardin']; i.alt = ''; i.loading = 'lazy';
+  const p = el('p', 'margin:0;flex:0 1 190px;font-size:16px');
+  p.append(el('strong', '', a.rubrique), el('br'), dateLisible(a));
+  const t = el('div', 'flex:1 1 280px;min-width:0');
+  t.append(el('p', 'margin:0;font-size:19px;line-height:1.45;white-space:pre-line;overflow-wrap:anywhere', a.texte));
+  if (a.lien) t.append(lien(a));
+  r.append(i, p, t);
+  return r;
+}
+
+async function carnet() {
+  const une = document.querySelector('[data-dernieres]');
+  if (!une) return;
+  let actus = [];
+  try {
+    const r = await fetch('actus.json', { cache: 'no-cache' });
+    if (!r.ok) throw new Error(r.status);
+    actus = (await r.json()).actus;
+  } catch {
+    une.append(el('p', 'margin:0', 'Les nouvelles arrivent bientôt.'));
+    return;
+  }
+  // Un salon ou un marché passé quitte la une, mais reste dans l'historique.
+  une.append(...actus.filter((a) => !passe(a)).slice(0, 3).map(carte));
+
+  const liste = document.querySelector('[data-archives]');
+  if (!liste) return;
+  const plus = document.querySelector('[data-plus]');
+  const barre = document.querySelector('[data-rubriques]');
+  let rubrique = 'Tout', nb = PAR_PAGE;
+  const dessine = () => {
+    const l = actus.filter((a) => rubrique === 'Tout' || a.rubrique === rubrique);
+    liste.replaceChildren(...l.slice(0, nb).map(ligne));
+    if (!l.length) liste.append(el('p', 'margin:14px 0', 'Rien dans cette rubrique pour le moment.'));
+    plus.hidden = l.length <= nb;
+    for (const b of barre.children) {
+      const on = b.textContent === rubrique;
+      b.setAttribute('aria-pressed', on);
+      b.style.fontWeight = on ? 700 : 400;
+      b.style.color = on ? '#b03a1e' : '';
+    }
+  };
+  for (const nom of ['Tout', ...Object.keys(ILLUSTRATIONS)]) {
+    const b = el('button', 'cursor:pointer;min-height:48px;padding:4px 12px', nom);
+    b.type = 'button'; b.className = 'cadre';
+    b.onclick = () => { rubrique = nom; nb = PAR_PAGE; dessine(); };
+    barre.append(b);
+  }
+  plus.onclick = () => { nb += PAR_PAGE; dessine(); };
+  dessine();
+}
+
+function question() {
+  const form = document.querySelector('[data-question-form]');
+  if (!form) return;
+  const titre = form.querySelector('[data-titre]'), libelle = form.querySelector('[data-libelle]'), retour = form.querySelector('[data-retour]');
+  const boutons = [...document.querySelectorAll('[data-choix]')];
+  let choisi = boutons[0];
+  for (const b of boutons) b.onclick = () => {
+    choisi = b;
+    for (const x of boutons) {
+      const on = x === b, i = x.dataset.choix, p = document.querySelector(`[data-petale="${i}"]`);
+      x.setAttribute('aria-pressed', on);
+      x.style.fontWeight = on ? 700 : 400;
+      p.src = on ? DESSINS.petale_j : DESSINS.petale;
+      p.style.transform = `rotate(${i * 60}deg) scale(${on ? 1.05 : 1})`;
+    }
+    titre.textContent = b.dataset.question;
+    libelle.textContent = b.dataset.aide;
+    retour.textContent = '';
+  };
+  form.onsubmit = async (e) => {
+    e.preventDefault();
+    const envoi = form.querySelector('[type=submit]');
+    envoi.disabled = true;
+    retour.textContent = 'Envoi en cours…';
+    try {
+      const r = await fetch('/api/contact', {
+        method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ question: choisi.dataset.question, ...Object.fromEntries(new FormData(form)) }),
+      });
+      if (!r.ok) throw new Error(r.status);
+      form.reset();
+      retour.textContent = 'C\'est envoyé, merci ! Je vous réponds dès que possible.';
+    } catch {
+      retour.textContent = 'L\'envoi n\'a pas marché. Appelez-moi au 06 09 93 93 53.';
+    }
+    envoi.disabled = false;
+  };
+}
+
+// Tant que celine.jpg n'existe pas, le cadre photo est masqué.
+for (const p of document.querySelectorAll('[data-photo]')) {
+  const cache = () => p.closest('.papier').remove();
+  if (p.complete && !p.naturalWidth) cache(); else p.addEventListener('error', cache);
+}
+carnet();
+question();

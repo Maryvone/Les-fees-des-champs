@@ -1,0 +1,14 @@
+{
+  "actus": [
+    {
+      "id": "exemple",
+      "date": null,
+      "quand": "au printemps",
+      "rubrique": "Au jardin",
+      "evenement": null,
+      "texte": "Et c'est parti pour les cueillettes de printemps ! L'aubépine et son doux parfum",
+      "image": null,
+      "lien": null
+    }
+  ]
+}

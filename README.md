@@ -1,0 +1,58 @@
+# Les fées des champs
+
+Site vitrine de Céline Fichou, paysanne herboriste à Saint-Eloy. Pages HTML simples, sans étape de construction.
+
+## Mettre en ligne
+
+1. Dans un dépôt GitHub (privé de préférence), déposer à la racine tous les fichiers, sauf les deux suivants.
+2. Deux fichiers vont dans un dossier. Dans GitHub : Add file > Create new file, taper le nom complet, puis coller le contenu.
+   - `contact.mjs` devient `api/contact.mjs`
+   - `facebook.yml` devient `.github/workflows/facebook.yml`
+3. Dans Vercel : Add New > Project, choisir le dépôt, preset « Other », Deploy.
+
+## Recevoir les questions par e-mail
+
+1. Créer un compte sur resend.com **avec l'adresse e-mail de Céline** : tant qu'aucun nom de domaine n'est vérifié, Resend n'écrit qu'à l'adresse du compte.
+2. Créer une clé d'API.
+3. Dans Vercel > Settings > Environment Variables :
+   - `RESEND_API_KEY` : la clé
+   - `CONTACT_TO` : l'adresse de Céline
+   - `CONTACT_FROM` : plus tard, une adresse du nom de domaine vérifié, par exemple `Les fées des champs <site@domaine.fr>`
+4. Redéployer, puis envoyer une question d'essai.
+
+L'adresse de Céline n'apparaît ni dans les pages ni dans ce dépôt.
+
+## Publications Facebook automatiques
+
+Chaque heure, `.github/workflows/facebook.yml` lit la page, copie textes et photos dans `actus.json` et `img/actus/`, et Vercel remet le site en ligne s'il y a du nouveau. La première fois, tout l'historique est importé.
+
+1. Sur developers.facebook.com, créer une application et donner un rôle à Céline.
+2. Céline autorise `pages_show_list` et `pages_read_engagement`, puis on récupère le token **longue durée** de sa page.
+3. Dans GitHub > Settings > Secrets and variables > Actions :
+   - `FB_PAGE_ID` : le numéro de la page
+   - `FB_PAGE_TOKEN` : le token de la page
+4. Onglet Actions > « Nouvelles Facebook » > Run workflow, pour lancer le premier import.
+
+Sans ces deux secrets, le script ne fait rien et ne signale pas d'erreur. Si Facebook coupe l'accès, l'action échoue et GitHub prévient par e-mail (selon vos réglages de notification).
+
+Pour corriger une publication, créer un fichier `reglages.json` avec son `id` (visible dans `actus.json`) :
+
+```json
+{
+  "masquer": ["123_456"],
+  "rubriques": { "123_789": "Rendez-vous" }
+}
+```
+
+Rubriques possibles : `Au jardin`, `Rendez-vous`, `De retour en sachet`.
+
+## À compléter avant l'ouverture
+
+- [ ] Photo de Céline : `celine.jpg`, à la racine, format portrait 3/4. Le cadre reste masqué tant qu'elle manque.
+- [ ] `plantes.html` : liste de 2017 à mettre à jour, puis retirer la mention entre crochets.
+- [ ] Logos bio : remplacer le dessin `bio` de `images.js` par les fichiers officiels et `[FR-BIO-numéro]` par le vrai code, dans les 6 pages.
+- [ ] `ou-me-trouver.html` : vérifier les dépôts.
+- [ ] Faire relire les textes par Céline, et ajouter une page de mentions légales.
+- [ ] Retirer la ligne `noindex` des 6 pages, pour que Google trouve le site.
+
+Polices Emilys Candy et Playpen Sans : licence SIL OFL. Icône Facebook : Font Awesome Free, CC BY 4.0.

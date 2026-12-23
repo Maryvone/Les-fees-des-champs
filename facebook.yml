@@ -1,0 +1,32 @@
+name: Nouvelles Facebook
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: facebook
+jobs:
+  importer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node facebook.mjs
+        env:
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+      - name: Enregistrer les nouvelles
+        env:
+          NOM: ${{ github.repository_owner }}
+          MAIL: ${{ github.repository_owner_id }}+${{ github.repository_owner }}@users.noreply.github.com
+        run: |
+          git config user.name "$NOM"
+          git config user.email "$MAIL"
+          git add -A
+          git diff --cached --quiet && exit 0
+          git commit -m "Nouvelles Facebook"
+          git pull --rebase
+          git push
