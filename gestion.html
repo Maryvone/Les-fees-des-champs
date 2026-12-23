@@ -203,14 +203,10 @@ const trouve = (q) => (p) => !q || contient(p.nom, q) || (p.plantes || []).some(
 
 // --- écrans
 function accueil() {
-  const resultats = h('div'), reste = h('strong');
-  const compte = () => { const n = D.tisanes.filter((t) => !t.epuise).length; reste.textContent = `${n} sur ${D.tisanes.length}`; };
-  resultats.addEventListener('click', () => compte());
-  compte();
+  const reste = h('strong', null, `${D.tisanes.filter((t) => !t.epuise).length} sur ${D.tisanes.length}`);
   const lieu = [...D.rendezvous.filter(aVenir).map((r) => ({ d: r.date, t: r.quoi })), ...D.marches.filter((m) => jourDe(m.nom) >= 0).map((m) => { let d = prochain(m.nom); if (m.absent === d) { const s = new Date(`${d}T12:00:00Z`); s.setUTCDate(s.getUTCDate() + 7); d = s.toISOString().slice(0, 10); } return { d, t: m.nom.split(',')[0] }; })].sort((a, b) => a.d.localeCompare(b.d))[0];
   const etiquette = (href, p, texte) => h('a', { class: 'tag', href }, picto(p, 42), texte);
   page.replaceChildren(entete('Bonjour Céline'), h('main', null,
-    h('div', { style: 'padding:0 6px' }, cherche({ id: 'a-q', libelle: 'Chercher une tisane', exemple: 'dodo, zen, miel…', dessine: (q) => { const l = q ? [...D.tisanes, ...D.produits].filter(trouve(q)).slice(0, 6) : []; resultats.replaceChildren(...l.map(rangProduit)); return l.length; } }), resultats),
     h('div', { class: 'etiquettes' }, etiquette('#plantes', 'plantes', 'Mes plantes'), etiquette('#lieux', 'lieux', 'Où me trouver')),
     h('section', { class: 'papier', 'aria-label': 'En ce moment sur le site' },
       h('p', { class: 'resume' }, picto('sachet'), h('span', null, reste, ' tisanes disponibles')),
