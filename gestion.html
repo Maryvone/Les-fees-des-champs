@@ -211,9 +211,9 @@ function accueil() {
   const etiquette = (href, p, texte) => h('a', { class: 'tag', href }, picto(p, 42), texte);
   page.replaceChildren(entete('Bonjour Céline'), h('main', null,
     h('div', { style: 'padding:0 6px' }, cherche({ id: 'a-q', libelle: 'Chercher une tisane', exemple: 'dodo, zen, miel…', dessine: (q) => { const l = q ? [...D.tisanes, ...D.produits].filter(trouve(q)).slice(0, 6) : []; resultats.replaceChildren(...l.map(rangProduit)); return l.length; } }), resultats),
-    h('div', { class: 'etiquettes' }, etiquette('#plantes', 'sachet', 'Il n\'y en a plus'), etiquette('#lieux', 'lieux', 'Où je serai')),
+    h('div', { class: 'etiquettes' }, etiquette('#plantes', 'plantes', 'Mes plantes'), etiquette('#lieux', 'lieux', 'Où me trouver')),
     h('section', { class: 'papier', 'aria-label': 'En ce moment sur le site' },
-      h('p', { class: 'resume' }, picto('sachet'), h('span', null, reste, ' tisanes')),
+      h('p', { class: 'resume' }, picto('sachet'), h('span', null, reste, ' tisanes disponibles')),
       lieu && h('p', { class: 'resume' }, picto('date'), h('span', null, h('strong', null, lieu.t), ', ', lisible(lieu.d)))),
     h('div', { style: 'text-align:center' }, rond('sortir', 'Me déconnecter', async () => { await enregistre(); await appel({ action: 'sortir' }).catch(() => {}); D = null; connexion(); }))), menu('accueil'));
 }
@@ -320,7 +320,7 @@ function connexion(message = '') {
       retour.textContent = { refus: 'Ce n\'est pas le bon code.', 'sans-mail': 'Le lien par e-mail n\'est pas encore réglé. Entrer avec le code.', reglages: 'Il reste un réglage à faire dans Vercel.', envoi: 'L\'e-mail n\'est pas parti. Essayer avec le code.' }[x.message] || 'Ça n\'a pas marché. Vérifier le réseau et réessayer.';
     }
     bouton.disabled = false;
-  } }, h('label', { class: 'titre', for: 'cle' }, 'Mon adresse e-mail ou mon code'),
+  } }, h('label', { class: 'titre', for: 'cle' }, 'Mon code'),
     h('input', { id: 'cle', name: 'cle', class: 'cadre champ', type: 'text', autocomplete: 'username', autocapitalize: 'none', spellcheck: 'false', required: true, maxlength: 200 }),
     h('div', { style: 'text-align:center;margin-top:16px' }, bouton), retour);
   const fee = h('div', { 'aria-hidden': 'true', style: 'position:relative;width:150px;margin:0 auto;aspect-ratio:623/829' }, ['fee_ailes', 'fee_bras2', 'fee_corps2'].map((d) => h('img', { src: DESSINS[d], alt: '', style: 'position:absolute;inset:0;width:100%;height:100%' })));
