@@ -13,7 +13,7 @@ Site vitrine de Céline Fichou, paysanne herboriste à Saint-Eloy. Pages HTML si
 
 ## La gestion (`gestion.html`)
 
-Céline y règle les tisanes, ce qui est épuisé, les marchés, les dates et les dépôts. Chaque enregistrement met à jour `donnees.json` dans ce dépôt, puis Vercel remet le site en ligne. L'historique des versions reste dans GitHub.
+Céline y règle les tisanes, ce qui est épuisé, les marchés, les dates, les dépôts, les textes, sa photo et le carnet. Ses photos vont dans `celine.jpg` et `img/nouvelles/`, réduites et sans position GPS. Pour les publications Facebook, cacher ou changer de rubrique se fait aussi là (plus besoin de `reglages.json`). Chaque enregistrement met à jour `donnees.json` dans ce dépôt, puis Vercel remet le site en ligne. L'historique des versions reste dans GitHub.
 
 1. Sur GitHub : Settings > Developer settings > Fine-grained tokens > Generate new token. Accès : « Only select repositories », ce dépôt seulement. Permission : Contents, « Read and write ». Noter la date d'expiration : il faudra refaire un jeton à ce moment-là.
 2. Dans Vercel > Settings > Environment Variables :
@@ -69,7 +69,7 @@ Si le site change d'adresse, remplacer `https://les-fees-des-champs.vercel.app/`
 
 ## À compléter avant l'ouverture
 
-- [ ] Photo de Céline : `celine.jpg`, à la racine, format portrait 3/4. Le cadre reste masqué tant qu'elle manque.
+- [ ] Photo de Céline : à déposer dans la gestion, « Textes et photos ». Le cadre reste masqué tant qu'elle manque.
 - [ ] `plantes.html` : liste de 2017 à mettre à jour (tisanes dans la gestion, plantes simples dans le fichier), puis retirer la mention entre crochets.
 - [ ] Logos bio : remplacer le dessin `bio` de `images.js` par les fichiers officiels et `[FR-BIO-numéro]` par le vrai code, dans les 6 pages.
 - [ ] Vérifier les dépôts, dans la gestion.

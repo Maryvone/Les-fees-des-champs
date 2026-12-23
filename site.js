@@ -68,15 +68,22 @@ function donneesStructurees(actus) {
   document.head.append(s);
 }
 
+// donnees.json contient ce que Céline règle dans la gestion. Une seule lecture pour toute la page.
+const donnees = fetch('donnees.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+// Ajoute ses nouvelles à celles de Facebook, et applique ses choix : nouvelles cachées, rubriques corrigées.
+function assemble(actus, d) {
+  const c = d?.carnet || {}, cachees = new Set(c.masquer || []), rubriques = c.rubriques || {};
+  return [...(d?.nouvelles || []), ...actus.map((a) => ({ ...a, rubrique: rubriques[a.id] || a.rubrique }))]
+    .filter((a) => !cachees.has(a.id)).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+}
+
 async function carnet() {
   const une = document.querySelector('[data-dernieres]');
   if (!une) return;
   let actus = [];
-  try {
-    const r = await fetch('actus.json', { cache: 'no-cache' });
-    if (!r.ok) throw new Error(r.status);
-    actus = (await r.json()).actus;
-  } catch {
+  const [facebook, d] = await Promise.all([fetch('actus.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).catch(() => null), donnees]);
+  actus = assemble(facebook?.actus || [], d);
+  if (!actus.length) {
     une.append(el('p', 'margin:0', 'Les nouvelles arrivent bientôt.'));
     return;
   }
@@ -173,9 +180,15 @@ function carteTisane(t) {
 async function gestion() {
   const q = (s) => document.querySelector(s);
   const tisanes = q('[data-tisanes]'), depots = q('[data-depots]'), marches = q('[data-marches]'), dates = q('[data-rendezvous]'), accueil = q('[data-marche-accueil]');
-  if (!tisanes && !depots && !accueil) return;
-  let d;
-  try { const r = await fetch('donnees.json', { cache: 'no-cache' }); if (!r.ok) return; d = await r.json(); } catch { return; }
+  const d = await donnees;
+  if (!d) return;
+  for (const n of document.querySelectorAll('[data-texte]')) {
+    const t = d.textes?.[n.dataset.texte];
+    if (typeof t !== 'string') continue;
+    n.textContent = t.replace(/ ([:;!?»])/g, '\u00a0$1').replace(/« /g, '«\u00a0');
+    n.style.whiteSpace = 'pre-line';
+    if (!t) (n.tagName === 'SPAN' ? n.parentNode : n).hidden = true;
+  }
   const absent = (m) => Boolean(m.absent) && m.absent >= aujourdhui();
   if (tisanes) {
     tisanes.replaceChildren(...d.tisanes.map(carteTisane));

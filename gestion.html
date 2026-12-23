@@ -19,6 +19,7 @@ html{-webkit-text-size-adjust:100%}
 h1,h2{margin:0;font-family:'Emilys Candy',serif;font-weight:400;line-height:1.05}
 h1{font-size:38px;color:#b03a1e;margin-top:10px;overflow-wrap:anywhere}h2{font-size:27px;color:#6b1d54}
 .rond{cursor:pointer;border:0;background:none;padding:0;width:48px;height:48px;flex:none;display:inline-flex;align-items:center;justify-content:center;color:#7d2a63}
+.rond.legende{flex-direction:column;width:auto;height:auto;min-width:48px;min-height:52px;gap:1px;font-size:13px;font-weight:700;line-height:1.2;text-decoration:none;white-space:nowrap}
 button.peint{cursor:pointer;border:0;min-width:128px;min-height:62px;padding:12px 30px;color:#fff;display:inline-flex;align-items:center;justify-content:center}
 .papier{min-width:0}
 .pile{display:flex;flex-direction:column;gap:16px}
@@ -42,16 +43,20 @@ label.titre{display:flex;align-items:center;gap:8px;margin-bottom:4px;font-weigh
 .dessins button[aria-pressed=true]{background:#f3d9ea;border-style:solid}
 .dessins img{width:100%;height:100%;object-fit:contain}
 .etiquettes{display:flex;flex-direction:column;gap:8px;align-items:center}
-.etiquettes .tag{display:flex;align-items:center;gap:12px;width:100%;max-width:362px;height:119px;padding:0 26px 4px 78px;color:#3a2212;text-decoration:none;font-family:'Emilys Candy',serif;font-size:27px;line-height:1.05}
+.etiquettes .tag{display:flex;align-items:center;gap:12px;width:100%;max-width:362px;height:119px;padding:0 26px 4px 78px;color:#3a2212;text-decoration:none;font-family:'Emilys Candy',serif;font-size:24px;line-height:1.05}
 .resume{margin:0;padding:10px 0;display:flex;align-items:center;gap:14px;overflow-wrap:anywhere}.resume+.resume{border-top:2px dashed #d9b98a}
 .resume svg{flex:none}
-.bas{position:sticky;bottom:0;background:#fbe9b8;border-top:3px dashed #d9b98a;padding:6px 4px calc(8px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:clamp(20px,12vw,90px)}
-.bas a{display:flex;align-items:center;justify-content:center;min-width:64px;min-height:54px;color:#4f1540}
-.bas span{display:flex;padding:5px 12px;border-radius:22px 17px 24px 18px}
+.bas{position:sticky;bottom:0;background:#fbe9b8;border-top:3px dashed #d9b98a;padding:6px 4px calc(8px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:clamp(0px,2vw,40px)}
+.bas a{display:flex;align-items:center;justify-content:center;flex:0 1 72px;min-width:0;min-height:54px;color:#4f1540}
+.bas span{display:flex;padding:5px clamp(6px,3vw,12px);border-radius:22px 17px 24px 18px}
 .bas a[aria-current]{color:#a8321a}.bas a[aria-current] span{background:#fdf6e0}
-.etat{font-family:'Playpen Sans','Comic Sans MS',sans-serif;position:fixed;z-index:5;left:50%;transform:translateX(-50%);top:10px;max-width:calc(100vw - 24px);display:flex;align-items:center;gap:8px;padding:6px 16px;min-height:44px;background:#3b2130;color:#fff;border-radius:22px 18px 24px 19px;font-size:15px;line-height:1.3}
+.etat{font-family:'Playpen Sans','Comic Sans MS',sans-serif;position:fixed;z-index:5;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom));width:max-content;max-width:calc(100vw - 24px);display:flex;align-items:center;gap:8px;padding:6px 16px;min-height:44px;background:#3b2130;color:#fff;border-radius:22px 18px 24px 19px;font-size:15px;line-height:1.3}
 .etat .rond{color:#fff;width:44px;height:44px;margin:-6px -10px -6px 0}
 .petit{margin:0;font-size:15px}.alerte{color:#a8321a;font-weight:700}
+.onglet{display:inline-flex;align-items:center;justify-content:center;min-width:62px;height:50px;padding:0 10px;text-decoration:none}
+.onglet[aria-current],.onglet[aria-pressed=true]{background:#6b1d54;color:#fff}
+a.grosbouton{display:inline-flex;align-items:center;justify-content:center;min-width:128px;min-height:62px;color:#fff}
+textarea.champ{resize:vertical;line-height:1.45}
 @media (min-width:900px){.deux{display:grid;grid-template-columns:1fr 1fr;column-gap:32px}.gestion header,.gestion main{max-width:940px}.etiquettes{display:grid;grid-template-columns:repeat(2,362px);justify-content:center}}
 </style>
 </head>
@@ -73,6 +78,9 @@ const PICTOS = {
   envoi: 'M3.500 11.500L20.500 4l-5.200 16.300-3.800-6.500z M11.500 13.800L20 4.500', avant: 'M8.500 5L4.200 9.200l4.300 4.300 M4.500 9.200h9.200a5.200 5.200 0 0 1 0 10.400H8',
   date: 'M4.200 6h15.600v13.600H4.200z M4.500 10.300h15 M8.300 3.800v4 M15.700 3.800v4', sachet: 'M6.500 8.200h11l1 12h-13z M7.500 8L6.800 4h10.400l-.7 4 M8.500 8.100c2 1.500 5 1.500 7 0',
   alerte: 'M12 4L21 19.500H3z M12 10v4.500 M12 17v.3', loupe: 'M10.500 17a6.500 6.500 0 1 0 0-13 6.500 6.500 0 0 0 0 13z M15.300 15.500l4.900 4.900',
+  carnet: 'M6 4.500h12.200v15.300H6z M9 4.500v15.200 M11.700 9h4 M11.700 12.500h3.500', textes: 'M5 19.300l1.200-4.500L16.300 4.700l3.200 3.300L9.300 18z M14 7l3.200 3.200',
+  photo: 'M3.500 7.800h4L9.200 5h5.600l1.700 2.800h4v11.400h-17z M12 16.600a3.600 3.600 0 1 0 0-7.200 3.600 3.600 0 0 0 0 7.200z', barre: 'M2.800 12.200C5.400 8 8.500 6 12 6s6.700 2 9.200 6.200c-2.500 4-5.700 6-9.200 6s-6.700-2-9.200-6z M4.500 20L19.700 4.200',
+  fille: 'M12 11.500a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M4.800 20.500c.5-4.500 3.200-6.700 7.200-6.700s6.700 2.200 7.200 6.700', tasse: 'M4.500 10h12v5.500a4.500 4.500 0 0 1-4.500 4.500H9a4.500 4.500 0 0 1-4.500-4.500z M16.500 11.500h1.700a2.300 2.300 0 0 1 0 4.600h-1.700 M8.500 7c-1-1.500 1-2 0-3.500 M12.500 7c-1-1.500 1-2 0-3.500',
   sortir: 'M13.500 4.500H5v15h8.500 M10 12h10 M16.500 8.300l3.700 3.700-3.700 3.700',
 };
 const DESSINS_FLEURS = { camomille: 'camomille', bleuet: 'bleuet', romarin: 'romarin', menthe: 'menthe', ortie: 'ortie', souci: 'souci', monarde: 'monarde', mauve: 'mauve', sureau: 'sureau', sauge: 'sauge', aubepine: 'aubépine', melisse: 'mélisse', lavande: 'lavande', coquelicot: 'coquelicot', achillee: 'achillée', sachet: 'sachet' };
@@ -81,7 +89,17 @@ const ASPIRINE = 'Contre-indiqué en cas de sensibilité à l\'aspirine.';
 const JOURS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
 
 const page = document.getElementById('page'), etat = document.getElementById('etat');
-let D = null, sha = '', garde = '', brouillon = null, minuterie = 0, envoi = null, cacheEtat = 0;
+const TEXTES = {"intro": "Plantes aromatiques et médicinales, cultivées et cueillies au pied des monts d'Arrée.", "tisanes": "Des mélanges en sachet kraft : Les Fées toniques, en fleurs, dodo, zen…", "baumes": "Des plantes du jardin, une boîte qui tient dans la poche.", "hydrolats": "L'eau florale recueillie à la distillation, en flacon.", "miels": "Selon les fleurs et selon l'année.", "celine1": "En 2017, je reviens sur ma terre natale et je plante mon premier jardin au Tréhou. Depuis 2021, les fées ont leur ferme à elles : Fresbuzec, à Saint-Eloy.", "celine2": "Diplômée de l'École bretonne d'herboristerie, à Plounéour-Ménez, et formée à l'agriculture biologique, je fais tout moi-même : semer, cueillir au jardin et dans la nature, sécher, mélanger, mettre en sachet.", "celine3": "Je fais aussi partie des Paysannes herboristes du bout du monde, qui réunissent trois fois par an les productrices de plantes du Finistère.", "infusion": "Pour les feuilles et les fleurs, versez de l'eau frémissante sur les plantes, couvrez et laissez infuser 10 minutes.", "fetes": "Châteaulin au printemps, Douarnenez l'été, Saint-Cadou l'automne"};
+const PAGES = {
+  accueil: { nom: 'Accueil', picto: 'accueil', champs: { intro: 'Présentation', tisanes: 'Sous « Tisanes »', baumes: 'Sous « Baumes »', hydrolats: 'Sous « Hydrolats »', miels: 'Sous « Miels »' } },
+  celine: { nom: 'Céline', picto: 'fille', photo: true, champs: { celine1: 'Mon arrivée', celine2: 'Mon métier', celine3: 'Avec les autres' } },
+  infusion: { nom: 'L\'infusion', picto: 'tasse', champs: { infusion: 'Pour une bonne infusion' } },
+  lieux: { nom: 'Les fêtes', picto: 'lieux', champs: { fetes: 'À la fête' } },
+};
+const RUBRIQUES = [['Au jardin', 'plantes', 'aubepine'], ['Rendez-vous', 'date', 'coquelicot'], ['De retour en sachet', 'sachet', 'sachet']];
+let facebook = [], parti = null; // publications importées ; ce qu'il faut garder en quittant l'écran
+const apercus = {}; // photos déposées à l'instant, pas encore en ligne
+let D = null, sha = '', garde = '', minuterie = 0, envoi = null, cacheEtat = 0;
 
 // --- petits outils
 function h(balise, props, ...enfants) {
@@ -121,7 +139,15 @@ const absent = (m) => Boolean(m.absent) && m.absent >= prochain(m.nom);
 const aVenir = (r) => (r.fin || r.date) >= iso();
 
 // --- serveur
-async function appel(corps, options) {
+let file = Promise.resolve();
+// GitHub refuse deux écritures en même temps : on les envoie l'une après l'autre.
+function appel(corps, options) {
+  if (options?.keepalive || !['enregistrer', 'photo', 'retirer-photo'].includes(corps.action)) return demande(corps, options);
+  const r = file.then(() => demande(typeof corps.sha === 'string' ? { ...corps, sha } : corps));
+  file = r.catch(() => {});
+  return r;
+}
+async function demande(corps, options) {
   const r = await fetch('/api/gestion', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify(corps), ...options });
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw Object.assign(new Error(j.erreur || 'panne'), { statut: r.status });
@@ -147,7 +173,9 @@ async function enregistre() {
   const texte = contenu();
   dit('J\'enregistre…');
   envoi = appel({ action: 'enregistrer', donnees: D, sha }).then((j) => {
+    const images = (t) => JSON.parse(t).nouvelles.map((n) => n.image).filter(Boolean), restent = images(texte), partent = images(garde).filter((i) => !restent.includes(i));
     sha = j.sha; garde = texte;
+    for (const chemin of partent) appel({ action: 'retirer-photo', chemin }).catch(() => {}); // une photo retirée quitte aussi le site
     dit('Enregistré. En ligne dans une minute environ.', null, 3500);
   }).catch(async (e) => {
     if (e.statut === 401) { etat.hidden = true; connexion('Le temps de se reconnecter, rien n\'est perdu.'); return; }
@@ -161,11 +189,14 @@ async function enregistre() {
 }
 async function charge() {
   const j = await appel({ action: 'lire' });
-  D = j.donnees; sha = j.sha; garde = contenu();
+  D = j.donnees; sha = j.sha;
+  D.textes = { ...TEXTES, ...D.textes }; D.nouvelles ||= []; D.carnet = { masquer: [], rubriques: {}, ...D.carnet };
+  garde = contenu();
+  facebook = await fetch('actus.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : {})).then((x) => x.actus || []).catch(() => []);
 }
 // Si la page se ferme avant l'enregistrement, on l'envoie quand même.
 addEventListener('pagehide', () => {
-  valideFiche();
+  quitte();
   if (D && !envoi && contenu() !== garde) appel({ action: 'enregistrer', donnees: D, sha }, { keepalive: true }).then((j) => { sha = j.sha; garde = contenu(); }).catch(() => {});
 });
 addEventListener('beforeunload', (e) => { if (envoi) e.preventDefault(); });
@@ -174,10 +205,10 @@ addEventListener('beforeunload', (e) => { if (envoi) e.preventDefault(); });
 const entete = (titre, retour, bouton) => h('header', null,
   h('div', { class: 'haut' },
     retour ? h('a', { class: 'rond', href: retour, 'aria-label': 'Retour', title: 'Retour' }, picto('retour', 32)) : h('strong', { style: 'font-size:15px' }, 'Les fées des champs'),
-    h('span', { style: 'display:flex;gap:4px' }, h('a', { class: 'rond', href: 'index.html', 'aria-label': 'Voir le site', title: 'Voir le site' }, picto('oeil', 32)), bouton)),
+    h('span', { style: 'display:flex;gap:14px' }, h('a', { class: 'rond legende', href: 'index.html' }, picto('oeil', 32), 'Voir le site'), bouton)),
   h('h1', null, titre));
 const menu = (ici) => h('nav', { class: 'bas', 'aria-label': 'Menu de gestion' },
-  [['accueil', 'Accueil'], ['plantes', 'Mes plantes'], ['lieux', 'Où me trouver']].map(([id, nom]) =>
+  [['accueil', 'Accueil'], ['plantes', 'Mes plantes'], ['lieux', 'Où me trouver'], ['carnet', 'Le carnet'], ['textes', 'Textes et photos']].map(([id, nom]) =>
     h('a', { href: '#' + id, 'aria-label': nom, title: nom, 'aria-current': id === ici && 'page' }, h('span', null, picto(id, 36)))));
 const interrupteur = (libelle, on, onclick) => h('button', { type: 'button', role: 'switch', class: 'inter', 'aria-checked': String(on), 'aria-label': libelle, onclick }, image('coeur'));
 // Champ qui filtre pendant la frappe. « ajoute » affiche un + quand rien ne correspond.
@@ -205,10 +236,10 @@ const trouve = (q) => (p) => !q || contient(p.nom, q) || (p.plantes || []).some(
 function accueil() {
   const reste = h('strong', null, `${D.tisanes.filter((t) => !t.epuise).length} sur ${D.tisanes.length}`);
   const lieu = [...D.rendezvous.filter(aVenir).map((r) => ({ d: r.date, t: r.quoi })), ...D.marches.filter((m) => jourDe(m.nom) >= 0).map((m) => { let d = prochain(m.nom); if (m.absent === d) { const s = new Date(`${d}T12:00:00Z`); s.setUTCDate(s.getUTCDate() + 7); d = s.toISOString().slice(0, 10); } return { d, t: m.nom.split(',')[0] }; })].sort((a, b) => a.d.localeCompare(b.d))[0];
-  const sortie = rond('sortir', 'Me déconnecter', async () => { await enregistre(); await appel({ action: 'sortir' }).catch(() => {}); D = null; connexion(); });
+  const sortie = h('button', { type: 'button', class: 'rond legende', onclick: async () => { await enregistre(); await appel({ action: 'sortir' }).catch(() => {}); D = null; connexion(); } }, picto('sortir', 32), 'Quitter');
   const etiquette = (href, p, texte) => h('a', { class: 'tag', href }, picto(p, 42), texte);
   page.replaceChildren(entete('Bonjour Céline', null, sortie), h('main', null,
-    h('div', { class: 'etiquettes' }, etiquette('#plantes', 'plantes', 'Mes plantes'), etiquette('#lieux', 'lieux', 'Où me trouver')),
+    h('div', { class: 'etiquettes' }, etiquette('#plantes', 'plantes', 'Mes plantes'), etiquette('#lieux', 'lieux', 'Où me trouver'), etiquette('#carnet', 'carnet', 'Le carnet'), etiquette('#textes', 'textes', 'Textes et photos')),
     h('section', { class: 'papier', 'aria-label': 'En ce moment sur le site' },
       h('p', { class: 'resume' }, picto('sachet'), h('span', null, reste, ' tisanes disponibles')),
       lieu && h('p', { class: 'resume' }, picto('date'), h('span', null, h('strong', null, lieu.t), ', ', lisible(lieu.d))))), menu('accueil'));
@@ -225,7 +256,8 @@ function plantes() {
 function fiche(id) {
   const t = D.tisanes.find((x) => x.id === id);
   if (!t) { location.replace('#plantes'); return; }
-  const b = brouillon = JSON.parse(JSON.stringify(t));
+  const b = JSON.parse(JSON.stringify(t));
+  parti = () => valideFiche(b);
   const lignes = h('div'), puces = h('div', { class: 'puces' }), precaution = h('textarea', { id: 'f-pre', class: 'cadre champ', rows: 3, maxlength: 300, value: b.precaution, oninput: (e) => { b.precaution = e.target.value; } });
   const dessineLignes = () => lignes.replaceChildren(...b.plantes.map((p) => h('div', { class: 'rang', style: 'padding:0' }, h('span', { style: 'flex:1 1 0;min-width:0;overflow-wrap:anywhere' }, p), rond('croix', `Enlever ${p}`, () => { b.plantes = b.plantes.filter((x) => x !== p); dessineLignes(); }))));
   const met = (p) => {
@@ -248,12 +280,12 @@ function fiche(id) {
       h('div', null, h('strong', null, 'Son dessin'), h('div', { class: 'dessins', style: 'margin-top:6px' }, boutons))),
     h('div', { style: 'text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px' },
       gros('coche', 'Enregistrer', 'button', () => { location.hash = 'plantes'; }),
-      rond('poubelle', 'Retirer du site', () => { const avant = contenu(); brouillon = null; D.tisanes = D.tisanes.filter((x) => x.id !== id); location.hash = 'plantes'; change({ texte: `« ${t.nom} » est retirée.`, etat: avant }); }))), menu('plantes'));
+      rond('poubelle', 'Retirer du site', () => { const avant = contenu(); parti = null; D.tisanes = D.tisanes.filter((x) => x.id !== id); location.hash = 'plantes'; change({ texte: `« ${t.nom} » est retirée.`, etat: avant }); }))), menu('plantes'));
 }
 // La fiche s'enregistre avec la coche, et aussi quand on la quitte.
-function valideFiche() {
-  const b = brouillon; brouillon = null;
-  const t = b && D && D.tisanes.find((x) => x.id === b.id);
+function quitte() { const f = parti; parti = null; if (f && D) f(); }
+function valideFiche(b) {
+  const t = D.tisanes.find((x) => x.id === b.id);
   if (!t) return;
   b.nom = propre(b.nom) || t.nom; b.precaution = propre(b.precaution);
   if (JSON.stringify(t) !== JSON.stringify(b)) { Object.assign(t, b); change(); }
@@ -301,6 +333,112 @@ function lieux() {
     h('section', { class: 'papier pile' }, h('h2', null, 'Un salon, une fête'), dates, form),
     h('section', { class: 'papier' }, h('h2', null, 'En dépôt'), depots, h('div', { style: 'height:12px' }), qd)), menu('lieux'));
 }
+// --- photos : réduites sur le téléphone, ce qui retire aussi la position GPS
+async function reduit(fichier) {
+  const url = URL.createObjectURL(fichier), i = new Image();
+  try {
+    i.src = url; await i.decode();
+    const k = Math.min(1, 1600 / Math.max(i.naturalWidth, i.naturalHeight)), c = document.createElement('canvas');
+    c.width = Math.round(i.naturalWidth * k); c.height = Math.round(i.naturalHeight * k);
+    const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(i, 0, 0, c.width, c.height);
+    return c.toDataURL('image/jpeg', .82);
+  } finally { URL.revokeObjectURL(url); }
+}
+// Bouton appareil photo : dépose la photo puis prévient avec son adresse.
+function boutonPhoto(libelle, chemin, fini) {
+  const champ = h('input', { type: 'file', accept: 'image/*', hidden: true, onchange: async () => {
+    const f = champ.files[0]; champ.value = '';
+    if (!f) return;
+    b.disabled = true; dit('J\'envoie la photo…');
+    try {
+      const image = await reduit(f).catch(() => { throw new Error('illisible'); }), ou = chemin();
+      await appel({ action: 'photo', chemin: ou, contenu: image.split(',')[1] });
+      apercus[ou] = image; fini(ou); dit('Photo envoyée.', null, 3000);
+    } catch (e) {
+      if (e.statut === 401) { quitte(); connexion('Le temps de se reconnecter. La photo sera à renvoyer.'); return; }
+      dit(e.message === 'illisible' ? 'Cette photo ne s\'ouvre pas. En essayer une autre.' : 'La photo n\'est pas partie. Réessayer.', null, 6000);
+    } finally { b.disabled = false; }
+  } });
+  const b = rond('photo', libelle, () => champ.click());
+  return h('span', null, b, champ);
+}
+const vue = (chemin) => apercus[chemin] || chemin;
+
+function textes(id) {
+  const cle = PAGES[id] ? id : 'accueil', p = PAGES[cle], v = Object.fromEntries(Object.keys(p.champs).map((k) => [k, D.textes[k]]));
+  parti = () => { let change_ = false; for (const k in v) { const t = v[k].trim(); if (t !== D.textes[k]) { D.textes[k] = t; change_ = true; } } if (change_) change(); };
+  const onglets = h('nav', { class: 'puces', style: 'padding:0 6px;margin:0', 'aria-label': 'Page à changer' }, Object.entries(PAGES).map(([k, x]) => h('a', { class: 'puce onglet', href: '#textes/' + k, 'aria-label': x.nom, title: x.nom, 'aria-current': k === cle && 'page' }, picto(x.picto, 32))));
+  const champs = Object.entries(p.champs).map(([k, nom]) => { const z = h('textarea', { id: 't-' + k, class: 'cadre champ', rows: Math.min(8, Math.ceil(v[k].length / 34) + 1), maxlength: 1500, value: v[k], oninput: (e) => { v[k] = e.target.value; } }); return h('div', null, h('label', { class: 'titre', for: 't-' + k }, nom), z); });
+  let photo = null;
+  if (p.photo) {
+    const vide = h('p', { class: 'petit' }, 'Pas encore de photo. Elle apparaîtra à côté du texte.'), i = h('img', { alt: 'Ma photo', hidden: true, style: 'display:block;width:180px;aspect-ratio:3/4;object-fit:cover' });
+    i.onload = () => { i.hidden = false; vide.hidden = true; };
+    i.src = apercus['celine.jpg'] || 'celine.jpg?' + Date.now();
+    photo = h('section', { class: 'papier' }, h('h2', null, 'Ma photo'), h('div', { style: 'display:flex;align-items:center;gap:14px;margin-top:10px' }, i, vide, boutonPhoto('Prendre ou choisir ma photo', () => 'celine.jpg', () => { i.src = apercus['celine.jpg']; })));
+  }
+  page.replaceChildren(entete('Textes et photos'), h('main', null, onglets, photo,
+    h('section', { class: 'papier pile' }, h('h2', null, p.nom), champs),
+    h('div', { style: 'display:flex;align-items:center;justify-content:center;gap:14px' }, rond('avant', 'Remettre comme avant', () => { parti = null; textes(cle); }), gros('coche', 'Enregistrer', 'button', () => { const f = parti; f(); if (contenu() === garde) dit('Rien à changer.', null, 2500); else enregistre(); }), h('span', { style: 'width:48px' }))), menu('textes'));
+}
+
+const illustration = (n) => (RUBRIQUES.find((r) => r[0] === n.rubrique) || RUBRIQUES[0])[2];
+function choixRubrique(actuelle, choisit) {
+  const nom = h('strong', { style: 'font-size:15px' }, actuelle);
+  const b = RUBRIQUES.map(([r, p]) => h('button', { type: 'button', class: 'puce onglet', 'aria-label': r, title: r, 'aria-pressed': String(r === actuelle), onclick: (e) => { for (const x of b) x.setAttribute('aria-pressed', String(x === e.currentTarget)); nom.textContent = r; choisit(r); } }, picto(p)));
+  return h('div', { role: 'group', 'aria-label': 'Rubrique', class: 'puces', style: 'align-items:center' }, b, nom);
+}
+function carnet() {
+  const liste = h('div', { class: 'pile' }), plus = h('button', { type: 'button', class: 'puce', style: 'align-self:center' }, 'Voir plus ancien');
+  let nb = 20, q = '';
+  const toutes = () => [...D.nouvelles.map((n) => ({ ...n, mienne: true })), ...facebook.map((n) => ({ ...n, rubrique: D.carnet.rubriques[n.id] || n.rubrique }))].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+  const quand = (n) => (n.evenement || n.date ? lisible(n.evenement || n.date, { day: 'numeric', month: 'long', year: 'numeric' }) : n.quand || '');
+  const carte = (n) => {
+    const cachee = () => D.carnet.masquer.includes(n.id);
+    const oeil = h('span', { style: 'display:flex' }), dessin = h('img', { alt: '', src: n.image ? vue(n.image) : DESSINS[illustration(n)], style: `flex:0 0 64px;width:64px;height:64px;object-fit:${n.image ? 'cover' : 'contain'}` });
+    const c = h('article', { class: 'papier' }), maj = () => { oeil.replaceChildren(picto(cachee() ? 'barre' : 'oeil')); c.style.opacity = cachee() ? .6 : 1; };
+    const inter = interrupteur('Montrer sur le site', !cachee(), () => { D.carnet.masquer = cachee() ? D.carnet.masquer.filter((x) => x !== n.id) : [...D.carnet.masquer, n.id]; inter.setAttribute('aria-checked', String(!cachee())); maj(); change(); });
+    c.append(h('div', { style: 'display:flex;gap:12px;align-items:center' }, dessin, h('p', { style: 'margin:0;flex:1 1 0;min-width:0;line-height:1.35;overflow-wrap:anywhere;white-space:pre-line' }, n.texte.length > 220 ? n.texte.slice(0, 220).replace(/\s+\S*$/, '') + '…' : n.texte, h('br'), h('span', { class: 'petit' }, quand(n)))),
+      choixRubrique(n.rubrique, (r) => { if (n.mienne) D.nouvelles.find((x) => x.id === n.id).rubrique = r; else D.carnet.rubriques[n.id] = r; n.rubrique = r; if (!n.image) dessin.src = DESSINS[illustration(n)]; change(); }),
+      h('div', { style: 'display:flex;align-items:center;gap:6px;margin-top:12px;padding-top:10px;border-top:2px dashed #d9b98a' }, oeil, h('span', { style: 'flex:1' }),
+        n.mienne && h('a', { class: 'rond', href: '#nouvelle/' + n.id, 'aria-label': 'Changer cette nouvelle', title: 'Changer' }, picto('textes')),
+        n.mienne && rond('poubelle', 'Supprimer cette nouvelle', () => { const avant = contenu(); D.nouvelles = D.nouvelles.filter((x) => x.id !== n.id); D.carnet.masquer = D.carnet.masquer.filter((x) => x !== n.id); change({ texte: 'Nouvelle supprimée.', etat: avant }); dessine(); }), inter));
+    maj();
+    return c;
+  };
+  const dessine = () => { const l = toutes().filter((n) => !q || contient(`${n.texte} ${n.rubrique}`, q)); liste.replaceChildren(...l.slice(0, nb).map(carte)); if (!l.length) liste.append(h('p', { style: 'text-align:center;margin:0' }, q ? 'Rien trouvé.' : 'Pas encore de nouvelle.')); plus.hidden = l.length <= nb; return l.length; };
+  plus.onclick = () => { nb += 20; dessine(); };
+  const recherche = cherche({ id: 'n-q', libelle: 'Chercher une nouvelle', exemple: 'aubépine, salon…', dessine: (v) => { q = v; nb = 20; return dessine(); } });
+  page.replaceChildren(entete('Le carnet'), h('main', null,
+    h('div', { style: 'text-align:center' }, h('a', { class: 'peint grosbouton', href: '#nouvelle/', 'aria-label': 'Écrire une nouvelle', title: 'Écrire une nouvelle' }, picto('plus', 34))),
+    D.nouvelles.length + facebook.length > 5 && h('div', { style: 'padding:0 6px' }, recherche), liste, plus,
+    !facebook.some((n) => n.lien) && h('p', { class: 'petit', style: 'text-align:center' }, 'Mes publications Facebook arriveront ici toutes seules, une fois ma page reliée.')), menu('carnet'));
+}
+function nouvelle(id) {
+  const avant = D.nouvelles.find((n) => n.id === id);
+  if (id && !avant) { location.replace('#carnet'); return; }
+  const n = avant ? { ...avant } : { id: '', date: iso(), rubrique: 'Au jardin', evenement: null, texte: '', image: null, lien: null };
+  if (!avant) { try { n.texte = localStorage.getItem('nouvelle') || ''; } catch { /* sans mémoire, tant pis */ } }
+  const retient = (t) => { if (!avant) try { if (t) localStorage.setItem('nouvelle', t); else localStorage.removeItem('nouvelle'); } catch { /* idem */ } };
+  const erreur = h('p', { class: 'petit alerte', role: 'alert' }), image_ = h('img', { alt: 'Photo de la nouvelle', style: 'display:block;max-width:100%;max-height:260px' });
+  const enleve = rond('croix', 'Enlever la photo', () => { n.image = null; montre(); });
+  const montre = () => { image_.hidden = enleve.hidden = !n.image; if (n.image) image_.src = vue(n.image); };
+  const jour = h('div', null, h('label', { class: 'titre', for: 'n-jour' }, 'Quel jour'), h('input', { id: 'n-jour', class: 'cadre champ', type: 'date', value: n.evenement || '', onchange: (e) => { n.evenement = e.target.value || null; } }));
+  const majJour = () => { jour.hidden = n.rubrique !== 'Rendez-vous'; };
+  montre(); majJour();
+  page.replaceChildren(entete(avant ? 'Changer la nouvelle' : 'Quoi de neuf ?', '#carnet'), h('main', null,
+    h('section', { class: 'papier pile' },
+      h('textarea', { id: 'n-texte', 'aria-label': 'Ma nouvelle', class: 'cadre champ', rows: 6, maxlength: 3000, value: n.texte, oninput: (e) => { n.texte = e.target.value; retient(n.texte); } }),
+      h('div', null, image_, h('div', { style: 'display:flex' }, boutonPhoto('Prendre ou choisir une photo', () => `img/nouvelles/${iso()}-${Math.random().toString(36).slice(2, 10)}.jpg`, (ou) => { n.image = ou; montre(); }), enleve)),
+      choixRubrique(n.rubrique, (r) => { n.rubrique = r; majJour(); }), jour, erreur),
+    h('div', { style: 'text-align:center' }, gros('envoi', 'Publier', 'button', () => {
+      n.texte = n.texte.trim();
+      if (!n.texte) { erreur.textContent = 'Il manque le texte.'; return; }
+      if (n.rubrique !== 'Rendez-vous') n.evenement = null;
+      if (avant) Object.assign(avant, n); else { n.id = nouvelId(`n-${n.date}-${n.texte.slice(0, 20)}`, D.nouvelles); D.nouvelles.unshift(n); }
+      retient(''); location.hash = 'carnet'; if (contenu() !== garde) enregistre();
+    }))), menu('carnet'));
+}
+
 function connexion(message = '') {
   const retour = h('p', { class: 'petit', role: 'status', style: 'margin-top:12px' }, message);
   const bouton = gros('envoi', 'Entrer', 'submit');
@@ -320,18 +458,18 @@ function connexion(message = '') {
     h('input', { id: 'cle', name: 'cle', class: 'cadre champ', type: 'text', autocomplete: 'username', autocapitalize: 'none', spellcheck: 'false', required: true, maxlength: 200 }),
     h('div', { style: 'text-align:center;margin-top:16px' }, bouton), retour);
   const fee = h('div', { 'aria-hidden': 'true', style: 'position:relative;width:150px;margin:0 auto;aspect-ratio:623/829' }, ['fee_ailes', 'fee_bras2', 'fee_corps2'].map((d) => h('img', { src: DESSINS[d], alt: '', style: 'position:absolute;inset:0;width:100%;height:100%' })));
-  page.replaceChildren(h('header', null, h('div', { class: 'haut', style: 'justify-content:flex-end' }, h('a', { class: 'rond', href: 'index.html', 'aria-label': 'Voir le site', title: 'Voir le site' }, picto('oeil', 32)))),
+  page.replaceChildren(h('header', null, h('div', { class: 'haut', style: 'justify-content:flex-end' }, h('a', { class: 'rond legende', href: 'index.html' }, picto('oeil', 32), 'Voir le site'))),
     h('main', { style: 'max-width:420px' }, fee, h('h1', { style: 'text-align:center;margin:0' }, 'L\'envers du jardin'), h('section', { class: 'papier' }, form)));
 }
 function affiche() {
   if (!D) return;
   const [ecran, id] = location.hash.slice(1).split('/');
-  ({ plantes, lieux, tisane: () => fiche(id) }[ecran] || accueil)();
+  ({ plantes, lieux, carnet, textes: () => textes(id), nouvelle: () => nouvelle(id), tisane: () => fiche(id) }[ecran] || accueil)();
 }
 addEventListener('hashchange', () => {
   if (location.hash.startsWith('#lien=')) { demarre(); return; }
   if (!D) return;
-  valideFiche(); affiche(); scrollTo(0, 0);
+  quitte(); affiche(); scrollTo(0, 0);
 });
 async function demarre() {
   const lien = /^#lien=(.+)$/.exec(location.hash);
