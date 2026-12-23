@@ -168,11 +168,13 @@ const majuscule = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 const enLignes = (n, l) => n.replaceChildren(...l.flatMap((x, i) => (i ? [el('br'), x] : [x])));
 function carteTisane(t) {
   const c = el('article', 'min-width:0'), i = el('img', 'display:block;height:160px;max-width:100%;object-fit:contain;margin:0 auto' + (t.epuise ? ';opacity:.4' : ''));
-  c.className = 'papier'; i.src = DESSINS[t.dessin] || DESSINS.sachet; i.alt = '';
+  c.className = 'papier'; i.src = t.image || DESSINS[t.dessin] || DESSINS.sachet; i.alt = '';
+  if (t.image) { i.style.width = '100%'; i.style.objectFit = 'cover'; i.loading = 'lazy'; }
   const ul = el('ul', 'margin:0;padding:0;list-style:none;text-align:center;line-height:1.4');
   t.plantes.forEach((p, k) => ul.append(el('li', 'padding:5px 0' + (k < t.plantes.length - 1 ? ';border-bottom:2px dashed #d9b98a' : ''), p)));
   c.append(i, el('h3', "margin:12px 0 8px;text-align:center;font-family:'Emilys Candy',serif;font-weight:400;font-size:clamp(22px,2vw,27px);line-height:1.1;color:#6b1d54;overflow-wrap:anywhere", t.nom));
   if (t.epuise) c.append(el('p', 'margin:0 0 6px;text-align:center;font-weight:700;color:#a8321a', 'Épuisé'));
+  if (t.mot) c.append(el('p', 'margin:0 0 8px;text-align:center;line-height:1.4;white-space:pre-line;overflow-wrap:anywhere', t.mot));
   c.append(ul);
   if (t.precaution) c.append(el('p', 'margin:8px 0 0;text-align:center;font-size:15px;line-height:1.4;font-weight:700;color:#a8321a', t.precaution));
   return c;
@@ -192,7 +194,17 @@ async function gestion() {
   const absent = (m) => Boolean(m.absent) && m.absent >= aujourdhui();
   if (tisanes) {
     tisanes.replaceChildren(...d.tisanes.map(carteTisane));
-    for (const p of d.produits) if (p.epuise) q(`[data-produit="${p.id}"]`)?.after(el('p', 'margin:4px 0 0;font-weight:700;color:#a8321a', 'Épuisé'));
+    // Baumes et hydrolats : une partie par genre, dès qu'il y a une fiche.
+    const autres = d.autres || [];
+    for (const [genre, titre] of [['baumes', 'Les baumes'], ['hydrolats', 'Les hydrolats']]) {
+      const l = autres.filter((t) => t.genre === genre);
+      if (!l.length) continue;
+      const s = el('section', 'padding:24px clamp(20px,5vw,80px) 40px'), g = el('div', 'display:grid;gap:24px 20px');
+      s.id = genre; g.className = 'tisanes'; g.append(...l.map(carteTisane));
+      s.append(el('h2', "margin:0 0 24px;font-family:'Emilys Candy',serif;font-weight:400;font-size:clamp(42px,5.6vw,80px);line-height:.98;color:#b03a1e", titre), g);
+      q('[data-autres]')?.append(s);
+    }
+    for (const p of d.produits) if (p.epuise && !autres.some((t) => t.genre === p.id)) q(`[data-produit="${p.id}"]`)?.after(el('p', 'margin:4px 0 0;font-weight:700;color:#a8321a', 'Épuisé'));
     const s = el('script');
     s.type = 'application/ld+json';
     s.textContent = JSON.stringify({ '@context': 'https://schema.org', '@type': 'ItemList', name: 'Les tisanes', numberOfItems: d.tisanes.length, itemListElement: d.tisanes.map((t, i) => ({ '@type': 'ListItem', position: i + 1, name: t.nom, description: `Tisane : ${t.plantes.join(', ').toLowerCase()}.` })) });

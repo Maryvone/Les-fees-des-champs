@@ -53,7 +53,9 @@ label.titre{display:flex;align-items:center;gap:8px;margin-bottom:4px;font-weigh
 .petit{margin:0;font-size:15px}.alerte{color:#a8321a;font-weight:700}
 .onglet{display:inline-flex;align-items:center;justify-content:center;min-width:62px;height:50px;padding:0 10px;text-decoration:none}
 .onglet[aria-current],.onglet[aria-pressed=true]{background:#6b1d54;color:#fff}
-a.grosbouton{display:inline-flex;align-items:center;justify-content:center;min-width:128px;min-height:62px;color:#fff}
+.trois{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:12px}
+.haute{flex-direction:column;height:auto;min-height:62px;min-width:0;padding:5px 2px;gap:1px;font-size:13px;line-height:1.2}
+a.grosbouton{gap:10px;padding:12px 26px;font-weight:700;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;min-width:128px;min-height:62px;color:#fff}
 textarea.champ{resize:vertical;line-height:1.45}
 @media (min-width:900px){.deux{display:grid;grid-template-columns:1fr 1fr;column-gap:32px}.gestion header,.gestion main{max-width:940px}}
 </style>
@@ -79,10 +81,16 @@ const PICTOS = {
   carnet: 'M6 4.500h12.200v15.300H6z M9 4.500v15.200 M11.700 9h4 M11.700 12.500h3.500', textes: 'M5 19.300l1.200-4.500L16.300 4.700l3.200 3.300L9.300 18z M14 7l3.200 3.200',
   photo: 'M3.500 7.800h4L9.200 5h5.600l1.700 2.800h4v11.400h-17z M12 16.600a3.600 3.600 0 1 0 0-7.200 3.600 3.600 0 0 0 0 7.200z', barre: 'M2.800 12.200C5.400 8 8.500 6 12 6s6.700 2 9.200 6.200c-2.500 4-5.700 6-9.200 6s-6.700-2-9.200-6z M4.500 20L19.700 4.200',
   fille: 'M12 11.500a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M4.800 20.500c.5-4.500 3.200-6.700 7.200-6.700s6.700 2.200 7.200 6.700', tasse: 'M4.500 10h12v5.500a4.500 4.500 0 0 1-4.500 4.500H9a4.500 4.500 0 0 1-4.500-4.500z M16.500 11.500h1.700a2.300 2.300 0 0 1 0 4.600h-1.700 M8.500 7c-1-1.500 1-2 0-3.500 M12.500 7c-1-1.500 1-2 0-3.500',
+  fleur: 'M12 13.800a2.300 2.300 0 1 0 0-4.600 2.300 2.300 0 0 0 0 4.600z M10.200 9.900C8 7.500 9 3.800 12 3.800s4 3.700 1.800 6.100 M14 10.200c3-1.200 6 1 5.200 3.700s-4.600 2.800-5.800.2 M13.500 13.700c2 2.500.9 6-1.900 6s-3.600-3.600-1.400-5.900 M10.500 13.900c-1.600 2.700-5.300 2.600-6-.1s2.200-4.900 5.200-3.500',
   aller: 'M5 12h14.500 M13.500 5.500L20 12l-6.500 6.300',
   sortir: 'M13.500 4.500H5v15h8.500 M10 12h10 M16.500 8.300l3.700 3.700-3.700 3.700',
 };
-const DESSINS_FLEURS = { camomille: 'camomille', bleuet: 'bleuet', romarin: 'romarin', menthe: 'menthe', ortie: 'ortie', souci: 'souci', monarde: 'monarde', mauve: 'mauve', sureau: 'sureau', sauge: 'sauge', aubepine: 'aubépine', melisse: 'mélisse', lavande: 'lavande', coquelicot: 'coquelicot', achillee: 'achillée', sachet: 'sachet' };
+const DESSINS_FLEURS = { camomille: 'camomille', bleuet: 'bleuet', romarin: 'romarin', menthe: 'menthe', ortie: 'ortie', souci: 'souci', monarde: 'monarde', mauve: 'mauve', sureau: 'sureau', sauge: 'sauge', aubepine: 'aubépine', melisse: 'mélisse', lavande: 'lavande', coquelicot: 'coquelicot', achillee: 'achillée', sachet: 'sachet', baume: 'boîte de baume', flacon: 'flacon', miel: 'pot de miel' };
+const GENRES = { tisanes: { nom: 'Tisanes', un: 'Tisane', nouveau: 'Nouvelle tisane', dessin: 'sachet' }, baumes: { nom: 'Baumes', un: 'Baume', nouveau: 'Nouveau baume', dessin: 'baume' }, hydrolats: { nom: 'Hydrolats', un: 'Hydrolat', nouveau: 'Nouvel hydrolat', dessin: 'flacon' }, miels: { nom: 'Miel', seul: true } }; // un seul miel : pas de fiches, juste « il en reste »
+const fiches = (genre) => (genre === 'tisanes' ? D.tisanes : D.autres.filter((t) => t.genre === genre));
+const toutesFiches = () => [...D.tisanes, ...D.autres];
+// « Baumes » en général ne sert que tant qu'il n'y a pas de fiche de baume.
+const generaux = () => D.produits.filter((p) => !D.autres.some((t) => t.genre === p.id));
 const PLANTES = ['Angélique', 'Artichaut', 'Aubépine', 'Bardane', 'Bleuet', 'Calendula', 'Camomille', 'Camomille matricaire', 'Camomille romaine', 'Cassis', 'Eschscholtzia', 'Framboisier', 'Frêne', 'Guimauve', 'Hysope', 'Laurier', 'Mauve', 'Mélisse', 'Menthe', 'Menthe poivrée', 'Menthe verte', 'Monarde', 'Myrtille', 'Noisetier', 'Origan', 'Ortie', 'Plantain', 'Prêle', 'Reine-des-prés', 'Romarin', 'Ronce', 'Rose', 'Sauge', 'Sureau', 'Tilleul', 'Verveine', 'Verveine citronnelle'];
 const ASPIRINE = 'Contre-indiqué en cas de sensibilité à l\'aspirine.';
 const JOURS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
@@ -90,12 +98,12 @@ const JOURS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 's
 const page = document.getElementById('page'), etat = document.getElementById('etat');
 const TEXTES = {"intro": "Plantes aromatiques et médicinales, cultivées et cueillies au pied des monts d'Arrée.", "tisanes": "Des mélanges en sachet kraft : Les Fées toniques, en fleurs, dodo, zen…", "baumes": "Des plantes du jardin, une boîte qui tient dans la poche.", "hydrolats": "L'eau florale recueillie à la distillation, en flacon.", "miels": "Selon les fleurs et selon l'année.", "celine1": "En 2017, je reviens sur ma terre natale et je plante mon premier jardin au Tréhou. Depuis 2021, les fées ont leur ferme à elles : Fresbuzec, à Saint-Eloy.", "celine2": "Diplômée de l'École bretonne d'herboristerie, à Plounéour-Ménez, et formée à l'agriculture biologique, je fais tout moi-même : semer, cueillir au jardin et dans la nature, sécher, mélanger, mettre en sachet.", "celine3": "Je fais aussi partie des Paysannes herboristes du bout du monde, qui réunissent trois fois par an les productrices de plantes du Finistère.", "infusion": "Pour les feuilles et les fleurs, versez de l'eau frémissante sur les plantes, couvrez et laissez infuser 10 minutes.", "fetes": "Châteaulin au printemps, Douarnenez l'été, Saint-Cadou l'automne"};
 const PAGES = {
-  accueil: { nom: 'Accueil', picto: 'accueil', champs: { intro: 'Présentation', tisanes: 'Sous « Tisanes »', baumes: 'Sous « Baumes »', hydrolats: 'Sous « Hydrolats »', miels: 'Sous « Miels »' } },
+  accueil: { nom: 'Accueil', picto: 'accueil', champs: { intro: 'Présentation', tisanes: 'Sous « Tisanes »', baumes: 'Sous « Baumes »', hydrolats: 'Sous « Hydrolats »', miels: 'Sous « Miel »' } },
   celine: { nom: 'Céline', picto: 'fille', photo: true, champs: { celine1: 'Mon arrivée', celine2: 'Mon métier', celine3: 'Avec les autres' } },
   infusion: { nom: 'L\'infusion', picto: 'tasse', champs: { infusion: 'Pour une bonne infusion' } },
   lieux: { nom: 'Les fêtes', picto: 'lieux', champs: { fetes: 'À la fête' } },
 };
-const RUBRIQUES = [['Au jardin', 'plantes', 'aubepine'], ['Rendez-vous', 'date', 'coquelicot'], ['De retour en sachet', 'sachet', 'sachet']];
+const RUBRIQUES = [['Au jardin', 'fleur', 'aubepine', 'Au jardin'], ['Rendez-vous', 'date', 'coquelicot', 'Rendez-vous'], ['De retour en sachet', 'sachet', 'sachet', 'De retour']];
 let facebook = [], parti = null; // publications importées ; ce qu'il faut garder en quittant l'écran
 const apercus = {}; // photos déposées à l'instant, pas encore en ligne
 let D = null, sha = '', garde = '', minuterie = 0, envoi = null, cacheEtat = 0;
@@ -147,7 +155,7 @@ function appel(corps, options) {
   return r;
 }
 async function demande(corps, options) {
-  const r = await fetch('/api/gestion', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify(corps), ...options });
+  const r = await fetch('/api/porte', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify(corps), ...options });
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw Object.assign(new Error(j.erreur || 'panne'), { statut: r.status });
   return j;
@@ -172,7 +180,8 @@ async function enregistre() {
   const texte = contenu();
   dit('J\'enregistre…');
   envoi = appel({ action: 'enregistrer', donnees: D, sha }).then((j) => {
-    const images = (t) => JSON.parse(t).nouvelles.map((n) => n.image).filter(Boolean), restent = images(texte), partent = images(garde).filter((i) => !restent.includes(i));
+    if (!j.donnees.autres) throw new Error('ancien');
+    const images = (t) => { const x = JSON.parse(t); return [...x.nouvelles, ...x.tisanes, ...x.autres].map((n) => n.image).filter(Boolean); }, restent = images(texte), partent = images(garde).filter((i) => !restent.includes(i));
     sha = j.sha; garde = texte;
     for (const chemin of partent) appel({ action: 'retirer-photo', chemin }).catch(() => {}); // une photo retirée quitte aussi le site
     dit('Enregistré. En ligne dans une minute environ.', null, 3500);
@@ -181,6 +190,7 @@ async function enregistre() {
     if (e.statut === 409) {
       try { await charge(); affiche(); dit('Le site avait changé ailleurs. Voici la dernière version : il faut refaire le dernier changement.', null, 9000); return; } catch { /* message ci-dessous */ }
     }
+    if (e.message === 'ancien') { sha = ''; await charge().catch(() => {}); affiche(); dit('Pas enregistré : le fichier gestion.mjs n\'est pas à jour.', null, 15000); return; }
     dit('Pas enregistré. Vérifier le réseau.', rond('avant', 'Réessayer', enregistre));
   }).finally(() => { envoi = null; });
   await envoi;
@@ -189,7 +199,8 @@ async function enregistre() {
 async function charge() {
   const j = await appel({ action: 'lire' });
   D = j.donnees; sha = j.sha;
-  D.textes = { ...TEXTES, ...D.textes }; D.nouvelles ||= []; D.carnet = { masquer: [], rubriques: {}, ...D.carnet };
+  D.textes = { ...TEXTES, ...D.textes }; D.nouvelles ||= []; D.autres ||= [];
+  for (const p of D.produits) if (p.id === 'miels') p.nom = 'Miel'; D.carnet = { masquer: [], rubriques: {}, ...D.carnet };
   garde = contenu();
   facebook = await fetch('actus.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : {})).then((x) => x.actus || []).catch(() => []);
 }
@@ -227,8 +238,10 @@ function cherche({ id, libelle, exemple, dessine, ajoute }) {
   return Object.assign(boite, { maj });
 }
 function rangProduit(p) {
-  const r = h('div', { class: 'rang' + (p.epuise ? ' vide' : '') }, image(p.dessin),
-    p.plantes ? h('a', { class: 'nom', href: '#tisane/' + p.id }, p.nom) : h('span', { class: 'nom' }, p.nom));
+  const i = image(p.dessin);
+  if (p.image) { i.src = vue(p.image); i.style.objectFit = 'cover'; }
+  const r = h('div', { class: 'rang' + (p.epuise ? ' vide' : '') }, i,
+    p.plantes ? h('a', { class: 'nom', href: '#fiche/' + p.id }, p.nom) : h('span', { class: 'nom' }, p.nom));
   const b = interrupteur(`Il en reste, ${p.nom}`, !p.epuise, () => {
     p.epuise = !p.epuise; b.setAttribute('aria-checked', String(!p.epuise)); r.classList.toggle('vide', p.epuise); change();
   });
@@ -239,7 +252,7 @@ const trouve = (q) => (p) => !q || contient(p.nom, q) || (p.plantes || []).some(
 
 // --- écrans
 function accueil() {
-  const vides = [...D.tisanes, ...D.produits].filter((p) => p.epuise), compte = h('strong');
+  const vides = [...toutesFiches(), ...generaux()].filter((p) => p.epuise), compte = h('strong');
   const compter = () => { compte.textContent = `${D.tisanes.filter((t) => !t.epuise).length} sur ${D.tisanes.length}`; };
   compter();
   const lieu = [...D.rendezvous.filter(aVenir).map((r) => ({ d: r.date, t: r.quoi })), ...D.marches.filter((m) => jourDe(m.nom) >= 0).map((m) => { let d = prochain(m.nom); if (m.absent === d) { const s = new Date(`${d}T12:00:00Z`); s.setUTCDate(s.getUTCDate() + 7); d = s.toISOString().slice(0, 10); } return { d, t: m.nom.split(',')[0] }; })].sort((a, b) => a.d.localeCompare(b.d))[0];
@@ -251,19 +264,26 @@ function accueil() {
     bloc('#carnet', 'Dernière nouvelle', news ? h('div', { style: 'display:flex;gap:12px;align-items:center;margin-top:8px' }, h('img', { alt: '', src: news.image ? vue(news.image) : DESSINS[illustration(news)], style: `flex:0 0 64px;width:64px;height:64px;object-fit:${news.image ? 'cover' : 'contain'}` }), h('p', { class: 'ligne', style: 'margin:0' }, news.texte.length > 120 ? news.texte.slice(0, 120).replace(/\s+\S*$/, '') + '…' : news.texte)) : h('p', { class: 'ligne' }, 'Pas encore de nouvelle.'))), menu('accueil'));
 }
 function plantes() {
-  const tisanes = h('div', { class: 'deux' }), autres = h('div', { class: 'deux' }), s2 = h('section', { class: 'papier' }, h('h2', null, 'Et aussi'), autres), s1 = h('section', { class: 'papier' }, h('h2', null, 'Tisanes'), tisanes);
+  const ajouts = h('div', { class: 'puces' });
+  const sections = Object.entries(GENRES).map(([genre, g]) => {
+    const l = h('div', { class: 'deux' }), plus = !g.seul && h('a', { class: 'rond', href: '#nouveau/' + genre, 'aria-label': g.nouveau, title: g.nouveau }, picto('plus'));
+    const s = h('section', { class: 'papier' }, h('div', { style: 'display:flex;align-items:center;justify-content:space-between' }, h('h2', null, g.nom), plus), l);
+    return { s, dessine: (q) => { const x = [...fiches(genre), ...generaux().filter((p) => p.id === genre)].filter(trouve(q)); l.replaceChildren(...x.map(rangProduit)); s.hidden = Boolean(q) && !x.length; return x.length; } };
+  });
   page.replaceChildren(entete('Mes plantes'), h('main', null,
     h('div', { style: 'padding:0 6px' }, cherche({
-      id: 'p-q', libelle: 'Chercher ou ajouter une tisane', exemple: 'dodo, mélisse…',
-      dessine: (q) => { const t = D.tisanes.filter(trouve(q)), a = D.produits.filter(trouve(q)); tisanes.replaceChildren(...t.map(rangProduit)); autres.replaceChildren(...a.map(rangProduit)); s1.hidden = !t.length; s2.hidden = !a.length; return t.length + a.length; },
-      ajoute: (nom) => { const t = { id: nouvelId(nom, D.tisanes), nom, dessin: 'sachet', plantes: [], precaution: '', epuise: false }; D.tisanes.push(t); change(); location.hash = 'tisane/' + t.id; },
-    })), s1, s2), menu('plantes'));
+      id: 'p-q', libelle: 'Chercher ou ajouter', exemple: 'dodo, mélisse, baume…',
+      dessine: (q) => { const n = sections.reduce((t, x) => t + x.dessine(q), 0); ajouts.replaceChildren(...(q && !n ? [h('span', { style: 'width:100%' }, `Ajouter « ${q} » :`), ...Object.entries(GENRES).filter(([, g]) => !g.seul).map(([genre, g]) => h('a', { class: 'puce onglet', href: `#nouveau/${genre}/${encodeURIComponent(q)}` }, g.un))] : [])); return n; },
+    }), ajouts), sections.map((x) => x.s)), menu('plantes'));
 }
-function fiche(id) {
-  const t = D.tisanes.find((x) => x.id === id);
-  if (!t) { location.replace('#plantes'); return; }
-  const b = JSON.parse(JSON.stringify(t));
+function fiche(id, genre, nom = '') {
+  const t = genre ? null : toutesFiches().find((x) => x.id === id);
+  if (!t && (!GENRES[genre] || GENRES[genre].seul)) { location.replace('#plantes'); return; }
+  const b = t ? { mot: '', image: null, ...JSON.parse(JSON.stringify(t)) } : { id: '', nom, dessin: GENRES[genre].dessin, image: null, mot: '', plantes: [], precaution: '', epuise: false, ...(genre !== 'tisanes' && { genre }) };
   parti = () => valideFiche(b);
+  const erreur = h('p', { class: 'petit alerte', role: 'alert' }), apercu = h('img', { alt: 'Photo', style: 'display:block;max-width:100%;max-height:220px' }), dessins = h('div');
+  const enleve = rond('croix', 'Enlever la photo', () => { b.image = null; montre(); });
+  const montre = () => { apercu.hidden = enleve.hidden = !b.image; dessins.hidden = Boolean(b.image); if (b.image) apercu.src = vue(b.image); };
   const lignes = h('div'), puces = h('div', { class: 'puces' }), precaution = h('textarea', { id: 'f-pre', class: 'cadre champ', rows: 3, maxlength: 300, value: b.precaution, oninput: (e) => { b.precaution = e.target.value; } });
   const dessineLignes = () => lignes.replaceChildren(...b.plantes.map((p) => h('div', { class: 'rang', style: 'padding:0' }, h('span', { style: 'flex:1 1 0;min-width:0;overflow-wrap:anywhere' }, p), rond('croix', `Enlever ${p}`, () => { b.plantes = b.plantes.filter((x) => x !== p); dessineLignes(); }))));
   const met = (p) => {
@@ -277,24 +297,31 @@ function fiche(id) {
   const boutons = Object.entries(DESSINS_FLEURS).map(([d, nom]) => h('button', { type: 'button', 'aria-label': `Dessin ${nom}`, title: nom, 'aria-pressed': String(b.dessin === d), onclick: (e) => { b.dessin = d; for (const x of boutons) x.setAttribute('aria-pressed', String(x === e.currentTarget)); } }, image(d)));
   const reste = h('strong', { style: 'flex:1 1 0' }, b.epuise ? 'Épuisé' : 'Il en reste');
   const inter = interrupteur('Il en reste', !b.epuise, () => { b.epuise = !b.epuise; inter.setAttribute('aria-checked', String(!b.epuise)); reste.textContent = b.epuise ? 'Épuisé' : 'Il en reste'; });
-  dessineLignes();
-  page.replaceChildren(entete(t.nom, '#plantes'), h('main', null,
+  dessineLignes(); dessins.append(h('strong', null, 'Ou son dessin'), h('div', { class: 'dessins', style: 'margin-top:6px' }, boutons)); montre();
+  page.replaceChildren(entete(t ? t.nom : GENRES[genre].nouveau, '#plantes'), h('main', null,
     h('section', { class: 'papier pile' }, h('div', { style: 'display:flex;align-items:center;gap:12px' }, reste, inter),
       h('div', null, h('label', { class: 'titre', for: 'f-nom' }, 'Son nom'), h('input', { id: 'f-nom', class: 'cadre champ', type: 'text', maxlength: 80, value: b.nom, oninput: (e) => { b.nom = e.target.value; } })),
+      h('div', null, h('label', { class: 'titre', for: 'f-mot' }, 'Quelques mots'), h('textarea', { id: 'f-mot', class: 'cadre champ', rows: 2, maxlength: 300, value: b.mot, oninput: (e) => { b.mot = e.target.value; } })),
       h('div', null, h('strong', null, 'Dedans, il y a'), lignes, h('div', { style: 'height:10px' }), q, puces),
       h('div', null, h('label', { class: 'titre alerte', for: 'f-pre' }, picto('alerte', 28), 'Précaution'), precaution),
-      h('div', null, h('strong', null, 'Son dessin'), h('div', { class: 'dessins', style: 'margin-top:6px' }, boutons))),
+      h('div', null, h('strong', null, 'Sa photo'), apercu, h('div', { style: 'display:flex' }, boutonPhoto('Prendre ou choisir une photo', () => `img/produits/${iso()}-${Math.random().toString(36).slice(2, 10)}.jpg`, (ou) => { b.image = ou; montre(); }), enleve)), dessins),
     h('div', { style: 'text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px' },
-      gros('coche', 'Enregistrer', 'button', () => { location.hash = 'plantes'; }),
-      rond('poubelle', 'Retirer du site', () => { const avant = contenu(); parti = null; D.tisanes = D.tisanes.filter((x) => x.id !== id); location.hash = 'plantes'; change({ texte: `« ${t.nom} » est retirée.`, etat: avant }); }))), menu('plantes'));
+      erreur, gros('coche', 'Enregistrer', 'button', () => { if (!propre(b.nom)) { erreur.textContent = 'Il manque le nom.'; return; } location.hash = 'plantes'; }),
+      t && rond('poubelle', 'Retirer du site', () => { const avant = contenu(); parti = null; D.tisanes = D.tisanes.filter((x) => x.id !== id); D.autres = D.autres.filter((x) => x.id !== id); location.hash = 'plantes'; change({ texte: `« ${t.nom} » est retirée.`, etat: avant }); }))), menu('plantes'));
 }
 // La fiche s'enregistre avec la coche, et aussi quand on la quitte.
 function quitte() { const f = parti; parti = null; if (f && D) f(); }
 function valideFiche(b) {
-  const t = D.tisanes.find((x) => x.id === b.id);
+  b.mot = b.mot.trim();
+  if (!b.id) { // nouvelle fiche : sans nom, on l'oublie
+    b.nom = propre(b.nom); b.precaution = propre(b.precaution);
+    if (!b.nom) return;
+    b.id = nouvelId(b.nom, toutesFiches()); (b.genre ? D.autres : D.tisanes).push(b); change(); return;
+  }
+  const t = toutesFiches().find((x) => x.id === b.id);
   if (!t) return;
   b.nom = propre(b.nom) || t.nom; b.precaution = propre(b.precaution);
-  if (JSON.stringify(t) !== JSON.stringify(b)) { Object.assign(t, b); change(); }
+  if (JSON.stringify({ mot: '', image: null, ...t }) !== JSON.stringify(b)) { Object.assign(t, b); change(); }
 }
 function lieux() {
   const marches = h('div'), depots = h('div'), dates = h('div'), aide = h('p', { class: 'petit alerte', role: 'alert' });
@@ -389,9 +416,8 @@ function textes(id) {
 
 const illustration = (n) => (RUBRIQUES.find((r) => r[0] === n.rubrique) || RUBRIQUES[0])[2];
 function choixRubrique(actuelle, choisit) {
-  const nom = h('strong', { style: 'font-size:15px' }, actuelle);
-  const b = RUBRIQUES.map(([r, p]) => h('button', { type: 'button', class: 'puce onglet', 'aria-label': r, title: r, 'aria-pressed': String(r === actuelle), onclick: (e) => { for (const x of b) x.setAttribute('aria-pressed', String(x === e.currentTarget)); nom.textContent = r; choisit(r); } }, picto(p)));
-  return h('div', { role: 'group', 'aria-label': 'Rubrique', class: 'puces', style: 'align-items:center' }, b, nom);
+  const b = RUBRIQUES.map(([r, p, , court]) => h('button', { type: 'button', class: 'puce onglet haute', 'aria-pressed': String(r === actuelle), onclick: (e) => { for (const x of b) x.setAttribute('aria-pressed', String(x === e.currentTarget)); choisit(r); } }, picto(p, 28), court));
+  return h('div', { role: 'group', 'aria-label': 'Rubrique', class: 'trois' }, b);
 }
 const nouvelles = () => [...D.nouvelles.map((n) => ({ ...n, mienne: true })), ...facebook.map((n) => ({ ...n, rubrique: D.carnet.rubriques[n.id] || n.rubrique }))].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
 function carnet() {
@@ -400,8 +426,8 @@ function carnet() {
   const quand = (n) => (n.evenement || n.date ? lisible(n.evenement || n.date, { day: 'numeric', month: 'long', year: 'numeric' }) : n.quand || '');
   const carte = (n) => {
     const cachee = () => D.carnet.masquer.includes(n.id);
-    const oeil = h('span', { style: 'display:flex' }), dessin = h('img', { alt: '', src: n.image ? vue(n.image) : DESSINS[illustration(n)], style: `flex:0 0 64px;width:64px;height:64px;object-fit:${n.image ? 'cover' : 'contain'}` });
-    const c = h('article', { class: 'papier' }), maj = () => { oeil.replaceChildren(picto(cachee() ? 'barre' : 'oeil')); c.style.opacity = cachee() ? .6 : 1; };
+    const oeil = h('span', { style: 'display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700;line-height:1.2' }), dessin = h('img', { alt: '', src: n.image ? vue(n.image) : DESSINS[illustration(n)], style: `flex:0 0 64px;width:64px;height:64px;object-fit:${n.image ? 'cover' : 'contain'}` });
+    const c = h('article', { class: 'papier' }), maj = () => { oeil.replaceChildren(picto(cachee() ? 'barre' : 'oeil'), cachee() ? 'Cachée' : 'Sur le site'); c.style.opacity = cachee() ? .6 : 1; };
     const inter = interrupteur('Montrer sur le site', !cachee(), () => { D.carnet.masquer = cachee() ? D.carnet.masquer.filter((x) => x !== n.id) : [...D.carnet.masquer, n.id]; inter.setAttribute('aria-checked', String(!cachee())); maj(); change(); });
     c.append(h('div', { style: 'display:flex;gap:12px;align-items:center' }, dessin, h('p', { style: 'margin:0;flex:1 1 0;min-width:0;line-height:1.35;overflow-wrap:anywhere;white-space:pre-line' }, n.texte.length > 220 ? n.texte.slice(0, 220).replace(/\s+\S*$/, '') + '…' : n.texte, h('br'), h('span', { class: 'petit' }, quand(n)))),
       choixRubrique(n.rubrique, (r) => { if (n.mienne) D.nouvelles.find((x) => x.id === n.id).rubrique = r; else D.carnet.rubriques[n.id] = r; n.rubrique = r; if (!n.image) dessin.src = DESSINS[illustration(n)]; change(); }),
@@ -415,7 +441,7 @@ function carnet() {
   plus.onclick = () => { nb += 20; dessine(); };
   const recherche = cherche({ id: 'n-q', libelle: 'Chercher une nouvelle', exemple: 'aubépine, salon…', dessine: (v) => { q = v; nb = 20; return dessine(); } });
   page.replaceChildren(entete('Le carnet'), h('main', null,
-    h('div', { style: 'text-align:center' }, h('a', { class: 'peint grosbouton', href: '#nouvelle/', 'aria-label': 'Écrire une nouvelle', title: 'Écrire une nouvelle' }, picto('plus', 34))),
+    h('div', { style: 'text-align:center' }, h('a', { class: 'peint grosbouton', href: '#nouvelle/' }, picto('plus', 30), 'Écrire une nouvelle')),
     D.nouvelles.length + facebook.length > 5 && h('div', { style: 'padding:0 6px' }, recherche), liste, plus,
     !facebook.some((n) => n.lien) && h('p', { class: 'petit', style: 'text-align:center' }, 'Mes publications Facebook arriveront ici toutes seules, une fois ma page reliée.')), menu('carnet'));
 }
@@ -469,8 +495,8 @@ function connexion(message = '') {
 }
 function affiche() {
   if (!D) return;
-  const [ecran, id] = location.hash.slice(1).split('/');
-  ({ plantes, lieux, carnet, textes: () => textes(id), nouvelle: () => nouvelle(id), tisane: () => fiche(id) }[ecran] || accueil)();
+  const [ecran, id, reste] = location.hash.slice(1).split('/');
+  ({ plantes, lieux, carnet, textes: () => textes(id), nouvelle: () => nouvelle(id), fiche: () => fiche(id), nouveau: () => fiche('', id, decodeURIComponent(reste || '')) }[ecran] || accueil)();
 }
 addEventListener('hashchange', () => {
   if (location.hash.startsWith('#lien=')) { demarre(); return; }

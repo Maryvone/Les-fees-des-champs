@@ -7,13 +7,13 @@ Site vitrine de Céline Fichou, paysanne herboriste à Saint-Eloy. Pages HTML si
 1. Dans un dépôt GitHub (privé de préférence), déposer à la racine tous les fichiers, sauf les trois suivants.
 2. Trois fichiers vont dans un dossier. Dans GitHub : Add file > Create new file, taper le nom complet, puis coller le contenu.
    - `contact.mjs` devient `api/contact.mjs`
-   - `gestion.mjs` devient `api/gestion.mjs`
+   - créer `api/porte.mjs` avec une seule ligne : `export { default } from '../gestion.mjs';` (`gestion.mjs` reste à la racine)
    - `facebook.yml` devient `.github/workflows/facebook.yml`
 3. Dans Vercel : Add New > Project, choisir le dépôt, preset « Other », Deploy.
 
 ## La gestion (`gestion.html`)
 
-Céline y règle les tisanes, ce qui est épuisé, les marchés, les dates, les dépôts, les textes, sa photo et le carnet. Ses photos vont dans `celine.jpg` et `img/nouvelles/`, réduites et sans position GPS. Pour les publications Facebook, cacher ou changer de rubrique se fait aussi là (plus besoin de `reglages.json`). Chaque enregistrement met à jour `donnees.json` dans ce dépôt, puis Vercel remet le site en ligne. L'historique des versions reste dans GitHub.
+Céline y règle les tisanes, les baumes, les hydrolats, ce qui est épuisé, les marchés, les dates, les dépôts, les textes, sa photo et le carnet. Ses photos vont dans `celine.jpg` et `img/nouvelles/`, réduites et sans position GPS. Pour les publications Facebook, cacher ou changer de rubrique se fait aussi là (plus besoin de `reglages.json`). Chaque enregistrement met à jour `donnees.json` dans ce dépôt, puis Vercel remet le site en ligne. L'historique des versions reste dans GitHub.
 
 1. Sur GitHub : Settings > Developer settings > Fine-grained tokens > Generate new token. Accès : « Only select repositories », ce dépôt seulement. Permission : Contents, « Read and write ». Noter la date d'expiration : il faudra refaire un jeton à ce moment-là.
 2. Dans Vercel > Settings > Environment Variables :

@@ -1,3 +1,4 @@
+// Lancé par api/porte.mjs, qui renvoie ici.
 // Fonction Vercel : connexion de Céline, lecture et enregistrement de donnees.json dans le dépôt GitHub.
 // Chaque enregistrement est un commit : Vercel remet alors le site en ligne, et l'historique reste dans GitHub.
 // Variables à régler dans Vercel : GESTION_GITHUB_TOKEN et GESTION_CODE. Pour le lien par e-mail : RESEND_API_KEY et CONTACT_TO.
@@ -20,11 +21,12 @@ const valide = (type, j) => {
   const [t, fin, s] = String(j ?? '').split('.');
   return t === type && Boolean(s) && egal(s, signe(`${t}.${fin}`)) && Number(fin) > Date.now() / 1000;
 };
-const temoin = (v, duree) => `gestion=${v}; Path=/api/gestion; HttpOnly; Secure; SameSite=Strict; Max-Age=${duree}`;
+const temoin = (v, duree) => `gestion=${v}; Path=/api; HttpOnly; Secure; SameSite=Strict; Max-Age=${duree}`;
 const lisTemoin = (req) => /(?:^|;\s*)gestion=([^;]+)/.exec(req.headers.cookie || '')?.[1];
 
-const PHOTO = /^(celine\.jpg|img\/nouvelles\/[a-z0-9-]{1,60}\.jpg)$/, PHOTO_MAX = 3_000_000;
+const PHOTO = /^(celine\.jpg|img\/(?:nouvelles|produits)\/[a-z0-9-]{1,60}\.jpg)$/, PHOTO_MAX = 3_000_000;
 const CLES_TEXTES = ['intro', 'tisanes', 'baumes', 'hydrolats', 'miels', 'celine1', 'celine2', 'celine3', 'infusion', 'fetes'];
+const GENRES = ['baumes', 'hydrolats'];
 const RUBRIQUES = ['Au jardin', 'Rendez-vous', 'De retour en sachet'];
 
 async function github(chemin, options = {}) {
@@ -83,11 +85,13 @@ const liste = (v, max) => { if (!Array.isArray(v) || v.length > max) throw new E
 export function nettoie(d) {
   if (!d || typeof d !== 'object') throw new Erreur(400, 'champs');
   const id = (v) => { const i = mot(v, 60); if (!/^[a-z0-9-]+$/.test(i)) throw new Erreur(400, 'champs'); return i; };
+  const fiche = (t) => ({
+    id: id(t.id), nom: mot(t.nom, 80), dessin: /^[a-z0-9_]{1,30}$/.test(t.dessin) ? t.dessin : 'sachet', image: PHOTO.test(t.image ?? '') ? t.image : null,
+    mot: net(t.mot, 300), plantes: liste(t.plantes, 20).map((p) => mot(p, 60)).filter(Boolean), precaution: mot(t.precaution, 300), epuise: t.epuise === true,
+  });
   return {
-    tisanes: liste(d.tisanes, 80).map((t) => ({
-      id: id(t.id), nom: mot(t.nom, 80), dessin: /^[a-z0-9_]{1,30}$/.test(t.dessin) ? t.dessin : 'sachet',
-      plantes: liste(t.plantes, 20).map((p) => mot(p, 60)).filter(Boolean), precaution: mot(t.precaution, 300), epuise: t.epuise === true,
-    })).filter((t) => t.nom),
+    tisanes: liste(d.tisanes, 80).map(fiche).filter((t) => t.nom),
+    autres: liste(d.autres ?? [], 120).map((t) => ({ ...fiche(t), genre: GENRES.includes(t.genre) ? t.genre : 'baumes' })).filter((t) => t.nom),
     produits: liste(d.produits, 20).map((p) => ({ id: id(p.id), nom: mot(p.nom, 60), dessin: /^[a-z0-9_]{1,30}$/.test(p.dessin) ? p.dessin : 'sachet', epuise: p.epuise === true })),
     marches: liste(d.marches, 20).map((m) => ({ id: id(m.id), nom: mot(m.nom, 100), absent: jour(m.absent) })).filter((m) => m.nom),
     rendezvous: liste(d.rendezvous, 40).map((r) => ({ id: id(r.id), quoi: mot(r.quoi, 140), date: jour(r.date), fin: jour(r.fin), heures: mot(r.heures, 60) })).filter((r) => r.quoi && r.date),
