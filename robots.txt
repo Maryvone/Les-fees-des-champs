@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://les-fees-des-champs.vercel.app/sitemap.xml

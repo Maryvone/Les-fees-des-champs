@@ -52,6 +52,22 @@ function ligne(a) {
   return r;
 }
 
+// Décrit les nouvelles datées aux moteurs de recherche (schema.org).
+function donneesStructurees(actus) {
+  const base = document.querySelector('link[rel=canonical]').href, racine = new URL('.', base).href;
+  const posts = actus.filter((a) => a.date).slice(0, 20).map((a) => ({
+    '@type': 'BlogPosting', headline: court(a.texte.replace(/\s+/g, ' '), 105), articleBody: a.texte, datePublished: a.date,
+    articleSection: a.rubrique, inLanguage: 'fr-FR', mainEntityOfPage: base,
+    author: { '@type': 'Person', '@id': racine + '#celine', name: 'Céline Fichou', url: racine + 'celine.html' },
+    ...(a.image && { image: racine + a.image }), ...(a.lien && { sameAs: a.lien }),
+  }));
+  if (!posts.length) return;
+  const s = el('script');
+  s.type = 'application/ld+json';
+  s.textContent = JSON.stringify({ '@context': 'https://schema.org', '@type': 'Blog', '@id': base + '#carnet', url: base, name: 'Le carnet du jardin', inLanguage: 'fr-FR', publisher: { '@id': racine + '#entreprise' }, blogPost: posts });
+  document.head.append(s);
+}
+
 async function carnet() {
   const une = document.querySelector('[data-dernieres]');
   if (!une) return;
@@ -69,6 +85,7 @@ async function carnet() {
 
   const liste = document.querySelector('[data-archives]');
   if (!liste) return;
+  donneesStructurees(actus);
   const plus = document.querySelector('[data-plus]');
   const barre = document.querySelector('[data-rubriques]');
   let rubrique = 'Tout', nb = PAR_PAGE;

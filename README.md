@@ -46,6 +46,12 @@ Pour corriger une publication, créer un fichier `reglages.json` avec son `id` (
 
 Rubriques possibles : `Au jardin`, `Rendez-vous`, `De retour en sachet`.
 
+## Référencement
+
+Chaque page contient ses données structurées (schema.org), son adresse canonique et son aperçu de partage (`og.jpg`). Le carnet ajoute les siennes à partir de `actus.json`. Tant que la ligne `noindex` est là, rien de tout cela n'apparaît dans Google.
+
+Si le site change d'adresse, remplacer `https://les-fees-des-champs.vercel.app/` partout dans les 6 pages, `sitemap.xml` et `robots.txt`.
+
 ## À compléter avant l'ouverture
 
 - [ ] Photo de Céline : `celine.jpg`, à la racine, format portrait 3/4. Le cadre reste masqué tant qu'elle manque.
